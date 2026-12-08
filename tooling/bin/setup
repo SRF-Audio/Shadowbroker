@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+versions="${TOOLCHAIN_VERSIONS:-$root/tooling/versions.env}"
+[ -f "$versions" ] || versions=/opt/toolchain/versions.env
+set -a
+. "$versions"
+set +a
+
+bin="${TOOLCHAIN_BIN:-$HOME/.local/bin}"
+mode="${1:---verify}"
+
+fail() {
+  echo "toolchain: $*" >&2
+  exit 1
+}
+
+fetch() {
+  local url="$1" sha="$2" out="$3"
+  curl -fsSL --retry 3 -o "$out" "$url" || fail "download failed: $url"
+  echo "$sha  $out" | sha256sum --check --strict --status || fail "checksum mismatch: $url"
+}
+
+install_all() {
+  local tmp
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' RETURN
+  mkdir -p "$bin"
+
+  fetch "https://nodejs.org/dist/${NODE_VERSION}/node-${NODE_VERSION}-linux-x64.tar.xz" \
+    "$NODE_SHA256_LINUX_X64" "$tmp/node.txz"
+  local node_home="${TOOLCHAIN_NODE_HOME:-$(dirname "$bin")/node-${NODE_VERSION}}"
+  rm -rf "$node_home"
+  mkdir -p "$node_home"
+  tar -xJf "$tmp/node.txz" -C "$node_home" --strip-components=1
+  ln -sf "$node_home/bin/node" "$bin/node"
+  ln -sf "$node_home/bin/npm" "$bin/npm"
+  ln -sf "$node_home/bin/npx" "$bin/npx"
+
+  fetch "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-x86_64-unknown-linux-gnu.tar.gz" \
+    "$UV_SHA256_LINUX_AMD64" "$tmp/uv.tgz"
+  tar -xzf "$tmp/uv.tgz" -C "$tmp"
+  install -m 0755 "$tmp/uv-x86_64-unknown-linux-gnu/uv" "$tmp/uv-x86_64-unknown-linux-gnu/uvx" "$bin/"
+
+  fetch "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz" \
+    "$HELM_SHA256_LINUX_AMD64" "$tmp/helm.tgz"
+  tar -xzf "$tmp/helm.tgz" -C "$tmp" linux-amd64/helm
+  install -m 0755 "$tmp/linux-amd64/helm" "$bin/helm"
+
+  fetch "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+    "$KUBECONFORM_SHA256_LINUX_AMD64" "$tmp/kubeconform.tgz"
+  tar -xzf "$tmp/kubeconform.tgz" -C "$tmp" kubeconform
+  install -m 0755 "$tmp/kubeconform" "$bin/kubeconform"
+}
+
+expect() {
+  local name="$1" want="$2" got="$3"
+  [ "$got" = "$want" ] || fail "$name is '$got', expected '$want'"
+  echo "ok $name $got"
+}
+
+verify_all() {
+  export PATH="$bin:$PATH"
+  command -v uv >/dev/null || fail "uv missing"
+  command -v helm >/dev/null || fail "helm missing"
+  command -v kubeconform >/dev/null || fail "kubeconform missing"
+  command -v node >/dev/null || fail "node missing"
+  expect uv "$UV_VERSION" "$(uv --version | awk '{print $2}')"
+  expect helm "$HELM_VERSION" "$(helm version --template '{{.Version}}')"
+  expect kubeconform "$KUBECONFORM_VERSION" "$(kubeconform -v)"
+  expect node "$NODE_VERSION" "v$(node -p 'process.versions.node')"
+  if [ -d "$root/tooling/e2e/node_modules/@playwright/test" ]; then
+    expect playwright "$PLAYWRIGHT_VERSION" "$(node -p "require('$root/tooling/e2e/node_modules/@playwright/test/package.json').version")"
+  fi
+}
+
+case "$mode" in
+  --install) install_all ;;
+  --verify) verify_all ;;
+  --all) install_all; verify_all ;;
+  *) fail "usage: setup [--install|--verify|--all]" ;;
+esac
