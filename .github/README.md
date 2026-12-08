@@ -23,13 +23,11 @@ In practice that means two areas of work:
 
 It is a personal project. It is not affiliated with or endorsed by the upstream project.
 
-## What is different today
+## Features that differ from ShadowBroker
 
-- **Upstream fixes carried early.** Pin popup dropdowns and moving pins between layers, API settings categories that size to their content, and Meshtastic message ages ([upstream PR 790](https://github.com/BigBodyCobain/Shadowbroker/pull/790), issues 781, 782, 784 and 785) are included here until they land upstream.
 - **Scale bar** remembers the distance unit you chose.
 - **Meshtastic chat** keeps the text box when you reply directly.
 - **Pinned popups and the AI Intel panel** allow text selection and copying.
-- **Tooling.** A pinned toolchain image, Helm and Argo lint, Playwright end-to-end runs that produce evidence, and a hook that rejects added source comments. See `tooling/`.
 
 ## Roadmap
 
