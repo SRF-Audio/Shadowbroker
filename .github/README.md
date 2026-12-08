@@ -14,9 +14,9 @@ ShadowBroker is the work of [BigBodyCobain](https://github.com/BigBodyCobain) an
 
 ## Why this fork exists
 
-I am a retired USAF Weapons Director, an air battle manager by trade, and I now work as a cloud software engineer. After years of working real command and control displays, I keep noticing small things that operational C2 platforms get right and general-purpose map tools do not: how fast you can identify a track, how you measure between two objects, how motion is shown at a glance, how the picture holds up when it is busy.
+This fork focuses on quality of life improvements to ShadowBroker from the perspective of real world tactical and operational-level command, control, communications, computers, intelligence, surveillance, and reconnaissance (C4ISR) platforms. The repo maintainer is a former [weapons director](https://en.wikipedia.org/wiki/Weapons_Director_Badge) that has used a variety of geospatial tool features that enhance what ShadowBroker already does.
 
-This fork focuses on two things:
+In practice that means two areas of work:
 
 1. **Quality-of-life improvements drawn from real C2 platforms.** Small, practical interaction and display changes that make the picture faster to read and act on.
 2. **Architectural improvements.** Kubernetes and Helm as the primary deployment path, plus the tooling to build, lint and verify changes consistently.
