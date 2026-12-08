@@ -2,7 +2,7 @@ name: Tooling
 
 on:
   push:
-    branches: [rainsong]
+    branches: [main]
   pull_request:
 
 permissions:
