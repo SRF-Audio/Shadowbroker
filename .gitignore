@@ -299,6 +299,7 @@ hermes-agent/
 # Per-agent instruction files dropped at repo root by various tools.
 # These are operator-side preferences, not part of the project contract.
 AGENTS.md
+!/AGENTS.md
 GEMINI.md
 CLAUDE.md
 .github/copilot-instructions.md
