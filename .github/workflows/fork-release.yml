@@ -1,0 +1,63 @@
+name: Fork Release
+
+on:
+  workflow_run:
+    workflows: ["Docker Publish"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tag the published images and print their pins
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          version="$(jq -r .version frontend/package.json)"
+          tag="${version}-c2.${RUN_NUMBER}"
+          short="sha-${SOURCE_SHA:0:12}"
+          {
+            echo "## Fork images for ${SOURCE_SHA:0:12}"
+            echo
+            echo '```yaml'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for component in frontend backend; do
+            base="ghcr.io/${GITHUB_REPOSITORY,,}-${component}"
+            revision="$(docker buildx imagetools inspect "${base}:latest" --format '{{json .Image}}' \
+              | jq -r '[.. | objects | .Labels? // empty | .["org.opencontainers.image.revision"]? // empty] | first')"
+            if [ "$revision" != "$SOURCE_SHA" ]; then
+              echo "${base}:latest is built from ${revision}, expected ${SOURCE_SHA}" >&2
+              exit 1
+            fi
+            digest="$(docker buildx imagetools inspect "${base}:latest" --format '{{.Manifest.Digest}}')"
+            docker buildx imagetools create -t "${base}:${tag}" -t "${base}:${short}" "${base}@${digest}"
+            {
+              echo "${component}:"
+              echo "  repository: ${base}"
+              echo "  tag: ${tag}@${digest}"
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
