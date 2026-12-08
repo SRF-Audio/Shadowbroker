@@ -6,7 +6,7 @@ import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useMarkerFormControls } from '@/components/map/useMarkerFormControls';
+import { useMarkerContent } from '@/components/map/useMarkerContent';
 
 vi.mock('@/lib/aiIntelClient', () => ({
   fetchLayers: vi.fn(async () => ({
@@ -25,7 +25,7 @@ import { PinLayerSelect } from '@/components/map/PinLayerSelect';
 afterEach(cleanup);
 
 function Popup() {
-  const ref = useMarkerFormControls();
+  const ref = useMarkerContent();
   return (
     <div ref={ref}>
       <select aria-label="Category">
@@ -53,16 +53,21 @@ function mouseDown(el: Element): MouseEvent {
   return ev;
 }
 
-describe('useMarkerFormControls', () => {
+describe('useMarkerContent', () => {
   it('lets a select and a textarea keep their default mousedown action', () => {
     renderInMarker();
     expect(mouseDown(screen.getByLabelText('Category')).defaultPrevented).toBe(false);
     expect(mouseDown(screen.getByLabelText('Notes')).defaultPrevented).toBe(false);
   });
 
-  it('leaves the marker behaviour alone for clicks that are not on a form control', () => {
+  it('lets text inside the popup be selected', () => {
     renderInMarker();
-    expect(mouseDown(screen.getByText('label text')).defaultPrevented).toBe(true);
+    expect(mouseDown(screen.getByText('label text')).defaultPrevented).toBe(false);
+  });
+
+  it('keeps the marker behaviour for clicks outside the popup content', () => {
+    const marker = renderInMarker();
+    expect(mouseDown(marker).defaultPrevented).toBe(true);
   });
 });
 

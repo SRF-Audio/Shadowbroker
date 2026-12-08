@@ -18,7 +18,7 @@ import { Marker } from 'react-map-gl/maplibre';
 import { API_BASE } from '@/lib/api';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { PinLayerSelect } from '@/components/map/PinLayerSelect';
-import { useMarkerFormControls } from '@/components/map/useMarkerFormControls';
+import { useMarkerContent } from '@/components/map/useMarkerContent';
 import {
   fetchAIIntelPin,
   updateAIIntelPin,
@@ -59,7 +59,7 @@ export const AIIntelPinDetail: React.FC<Props> = ({ pinId, onClose, onDeleted, o
   const [editLayer, setEditLayer] = useState('');
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
-  const popupRef = useMarkerFormControls();
+  const popupRef = useMarkerContent();
 
   const [newComment, setNewComment] = useState('');
   const [replyTo, setReplyTo] = useState<string>('');
