@@ -1,0 +1,54 @@
+name: Tooling
+
+on:
+  push:
+    branches: [rainsong]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tooling-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  no-comments:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+      - name: Hook tests
+        run: python3 -I -m unittest discover -s tooling/hooks
+      - name: Whole-file check on fork-owned paths
+        run: python3 -I tooling/hooks/no_added_comments.py --whole tooling renovate.json .github/workflows/tooling.yml
+      - name: Added lines in this change
+        if: github.event_name == 'pull_request'
+        run: python3 -I tooling/hooks/no_added_comments.py --base "origin/${{ github.base_ref }}"
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Install pinned toolchain
+        run: bash tooling/bin/setup --all
+      - name: Helm lint, template and kubeconform
+        run: bash tooling/lint/helm-lint
+
+  toolchain-image:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build
+        run: bash tooling/bin/build-toolchain ghcr.io/srf-audio/shadowbroker-toolchain:${{ github.sha }}
+      - name: Publish
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push ghcr.io/srf-audio/shadowbroker-toolchain:${{ github.sha }}
+          docker tag ghcr.io/srf-audio/shadowbroker-toolchain:${{ github.sha }} ghcr.io/srf-audio/shadowbroker-toolchain:latest
+          docker push ghcr.io/srf-audio/shadowbroker-toolchain:latest

@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+set -a
+. "$root/tooling/versions.env"
+set +a
+export PATH="${TOOLCHAIN_BIN:-$HOME/.local/bin}:$PATH"
+bash "$root/tooling/bin/setup" --verify >/dev/null
+
+cd "$root/tooling/e2e"
+rm -rf evidence
+npm ci --ignore-scripts
+status=0
+npx playwright test || status=$?
+node evidence.mjs || status=$?
+exit "$status"
