@@ -411,6 +411,7 @@ const MaplibreViewer = ({
   onEntityClick,
   flyToLocation,
   pinSelectRequest,
+  pinsVersion,
   selectedEntity,
   onMouseCoords,
   onRightClick,
@@ -502,6 +503,9 @@ const MaplibreViewer = ({
   useEffect(() => {
     if (pinSelectRequest) setOpenPinDetailId(pinSelectRequest.id);
   }, [pinSelectRequest]);
+  useEffect(() => {
+    if (pinsVersion) setAiIntelRefreshTick((t) => t + 1);
+  }, [pinsVersion]);
   const pinLabelInputRef = useRef<HTMLInputElement | null>(null);
 
   // Force focus to the label input whenever the pin dialog opens — the
@@ -6699,6 +6703,7 @@ const MaplibreViewer = ({
         {openPinDetailId && (
           <AIIntelPinDetail
             pinId={openPinDetailId}
+            refreshToken={pinsVersion}
             onClose={() => setOpenPinDetailId(null)}
             onDeleted={() => {
               setOpenPinDetailId(null);

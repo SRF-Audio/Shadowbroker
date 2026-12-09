@@ -528,6 +528,8 @@ export default function Dashboard() {
   );
 
   const [pinSelectRequest, setPinSelectRequest] = useState<{ id: string; ts: number } | null>(null);
+  const [pinsVersion, setPinsVersion] = useState(0);
+  const handlePinsChanged = useCallback(() => setPinsVersion((v) => v + 1), []);
   const handleSelectPin = useCallback((id: string) => {
     setSelectedEntity(null);
     setPinSelectRequest({ id, ts: Date.now() });
@@ -670,6 +672,7 @@ export default function Dashboard() {
             selectedEntity={selectedEntity}
             flyToLocation={flyToLocation}
             pinSelectRequest={pinSelectRequest}
+            pinsVersion={pinsVersion}
             gibsDate={gibsDate}
             gibsOpacity={gibsOpacity}
             sentinelDate={sentinelDate}
@@ -843,6 +846,7 @@ export default function Dashboard() {
                           embedded
                           onFlyTo={handleFlyTo}
                           onSelectPin={handleSelectPin}
+                          onPinsChanged={handlePinsChanged}
                           pinPlacementMode={pinPlacementMode}
                           onPinPlacementModeChange={setPinPlacementMode}
                         />

@@ -46,6 +46,7 @@ interface AIIntelPanelProps {
   embedded?: boolean;
   onFlyTo?: (lat: number, lng: number, zoom?: number) => void;
   onSelectPin?: (pinId: string) => void;
+  onPinsChanged?: () => void;
   isMinimized?: boolean;
   onMinimizedChange?: (minimized: boolean) => void;
   pinPlacementMode?: boolean;
@@ -1186,6 +1187,7 @@ function ConnectModalBody({ apiEndpoint, handleCopy, copied }: ConnectModalBodyP
 export default function AIIntelPanel({
   onFlyTo,
   onSelectPin,
+  onPinsChanged,
   isMinimized: isMinimizedProp,
   onMinimizedChange,
   pinPlacementMode,
@@ -1356,6 +1358,8 @@ export default function AIIntelPanel({
     try {
       const res = await updateAIIntelPin(pinId, { layer_id: layerId });
       if (!res.ok) throw new Error('move failed');
+      await refreshData();
+      onPinsChanged?.();
     } catch (err) {
       setPins(before);
       setError(err instanceof Error ? err.message : 'Could not move pin');
