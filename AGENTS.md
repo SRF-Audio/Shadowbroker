@@ -25,3 +25,12 @@ This file is the only agent guidance file. Do not duplicate it elsewhere.
 - Prefer removing code over adding it, without losing behavior.
 - Every fix carries a regression test that is shown failing without the fix and passing with it.
 - Run the changed tests, eslint and prettier before pushing.
+
+## Fork changes register
+
+- `.github/README.md` lists every change that differs from upstream, each paired with the upstream version and commit it descends from, and a "Merged into upstream" section. The sections between `## Features that differ from ShadowBroker` and `## Roadmap` are generated. Never edit them by hand.
+- The source of truth is `tooling/fork-changes/changes.json` plus git history. Regenerate with `git fetch origin main upstream-main && tooling/bin/fork-changes`. `tooling/bin/fork-changes --check` fails if the README is stale or a merged PR is missing from the manifest.
+- Every fork PR that merges into `main` and changes behavior or tooling adds an entry to the manifest in the same PR or the next one. Entries use `pr` for a PR merge, or `commit` for a merge made without a PR. Docs-only PRs go in `ignore.prs`. Fields: `kind` is `feature`, `fix` or `tooling`; `fork_issues` and `upstream_issues` are issue numbers; `upstream_branch` is the `fix/...-upstream` branch cut from `upstream-main`, set only once it exists and the owner has verified the change live; `upstream_pr` is set when the owner opens the upstream PR.
+- A change moves to "Merged into upstream" on its own once its head commit is an ancestor of `upstream-main`. Fast-forward `upstream-main` first. When upstream squash-merged it, the commit is never an ancestor, so set `merged_upstream` to `{"commit": "<sha on upstream-main>"}` and `upstream_pr` to the upstream PR number.
+- The summary line, "This variant adds N changes, X of which are integrated upstream.", is computed. Never write it by hand.
+- "Based on upstream" is the merge base of the change with `upstream-main`, with the `frontend/package.json` version at that commit. The README rebuilds against the current `upstream-main` tip each time, so run the script after every upstream sync.
