@@ -725,9 +725,17 @@ class MeshtasticBridge:
         message_type = str(
             self._first_present(data.get("type"), decoded.get("portnum"), data.get("portnum")) or ""
         ).strip().lower()
+        kind = "text"
         if message_type in self._NON_TEXT_JSON_TYPES:
-            return None
-        text = self._normalize_text_payload(text) if text else ""
+            kind = message_type
+            text = f"[{message_type} packet]"
+        else:
+            normalized = self._normalize_text_payload(text) if text else ""
+            if text and not normalized:
+                kind = "binary"
+                text = "[non-text packet]"
+            else:
+                text = normalized
         if not text:
             return None
 
@@ -780,6 +788,7 @@ class MeshtasticBridge:
             "from": sender or topic.split("/")[-1],
             "to": recipient,
             "text": text[:500],
+            "kind": kind,
             "region": topic_meta["region"],
             "root": topic_meta["root"],
             "channel": topic_meta["channel"],
