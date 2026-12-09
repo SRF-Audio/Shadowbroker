@@ -25,7 +25,7 @@ It is a personal project. It is not affiliated with or endorsed by the upstream 
 
 ## Features that differ from ShadowBroker
 
-This variant adds 25 changes, 0 of which are integrated upstream.
+This variant adds 26 changes, 0 of which are integrated upstream.
 
 Compared against upstream `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a), the tip of `upstream-main`. The full fork diff is [upstream-main...main](https://github.com/SRF-Audio/ShadowBroker-C2/compare/upstream-main...main).
 
@@ -59,6 +59,7 @@ Compared against upstream `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCoba
 | Keep base64 and non-text Meshtastic payloads out of the chat feed | [#29](https://github.com/SRF-Audio/ShadowBroker-C2/pull/29) | [#12](https://github.com/SRF-Audio/ShadowBroker-C2/issues/12) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/bebcefcc231a4fa550dce51acdb5ecd54a3dfd3d...511394a67b7a63b016bc7537f51e85f969608d71) | [Upstream PR #795](https://github.com/BigBodyCobain/Shadowbroker/pull/795) open |
 | Reflect pin drag moves in the open pin modal and layer counts immediately | [#33](https://github.com/SRF-Audio/ShadowBroker-C2/pull/33) | [#6](https://github.com/SRF-Audio/ShadowBroker-C2/issues/6) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/0a5ee42dc2bbcf4641e874e56a6ea855e35b3e8d...011a082b5583ca92538f21752bbc7384009d153d) | Fork only |
 | Clear every eslint warning in MaplibreViewer with real types and dead code removal | [#37](https://github.com/SRF-Audio/ShadowBroker-C2/pull/37) | none | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/e14f6e83deffab595b04f2a942ad684e08edad7a...fd76f65689271265185ff08827b467148a6348c9) | Fork only |
+| Dim non-selected tracks on selection instead of hiding them | [#81](https://github.com/SRF-Audio/ShadowBroker-C2/pull/81) | [#40](https://github.com/SRF-Audio/ShadowBroker-C2/issues/40) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/98d8ed17bb661c9dd6c9a616714e9be9208087db...ec63dfcbe0ba593cc2500e3b29d5a3ac7da35085) | Fork only |
 
 ### Tooling and architecture
 

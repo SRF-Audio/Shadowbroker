@@ -1,6 +1,6 @@
 {
   "ignore": {
-    "prs": [3, 32],
+    "prs": [3, 32, 38, 39, 80],
     "commits": ["26a71c4"]
   },
   "changes": [
@@ -28,6 +28,7 @@
     {"title": "Reflect pin drag moves in the open pin modal and layer counts immediately", "kind": "fix", "pr": 33, "fork_issues": [6]},
     {"title": "Fork README register of changes against upstream", "kind": "tooling", "pr": 34},
     {"title": "Show non-text Meshtastic packets as labelled rows with a hide toggle", "kind": "feature", "pr": 35, "fork_issues": [12]},
-    {"title": "Clear every eslint warning in MaplibreViewer with real types and dead code removal", "kind": "fix", "pr": 37}
+    {"title": "Clear every eslint warning in MaplibreViewer with real types and dead code removal", "kind": "fix", "pr": 37},
+    {"title": "Dim non-selected tracks on selection instead of hiding them", "kind": "fix", "pr": 81, "fork_issues": [40]}
   ]
 }
