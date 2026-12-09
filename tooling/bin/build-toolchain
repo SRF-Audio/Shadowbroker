@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+set -a
+. "$root/tooling/versions.env"
+set +a
+
+tag="${1:-shadowbroker-toolchain:local}"
+docker build \
+  --build-arg "PLAYWRIGHT_VERSION=${PLAYWRIGHT_VERSION}" \
+  -f "$root/tooling/toolchain/Dockerfile" \
+  -t "$tag" \
+  "$root"

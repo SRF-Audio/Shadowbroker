@@ -299,6 +299,7 @@ hermes-agent/
 # Per-agent instruction files dropped at repo root by various tools.
 # These are operator-side preferences, not part of the project contract.
 AGENTS.md
+!/AGENTS.md
 GEMINI.md
 CLAUDE.md
 .github/copilot-instructions.md
@@ -313,3 +314,6 @@ backend/tests/test_carrier_tracker_region_centers.py
 
 # Generated from the installed MapLibre dependency by next.config.ts
 /frontend/public/maplibre-gl-worker.mjs
+
+/tooling/e2e/evidence/
+/tooling/e2e/node_modules/

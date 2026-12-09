@@ -52,6 +52,7 @@ import {
 } from '@/mesh/requestSenderRecovery';
 import { useMeshChatController } from './useMeshChatController';
 import { RepBadge } from './RepBadge';
+import { MeshDirectTargetChip } from './MeshDirectTargetChip';
 import { timeAgo } from './utils';
 import { MSG_COLORS } from './types';
 import type { MeshChatProps, Tab } from './types';
@@ -1046,11 +1047,7 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                                 </div>
                               </div>
                               <span className="text-[var(--text-muted)] shrink-0 text-[11px]">
-                                {timeAgo(
-                                  typeof m.timestamp === 'number'
-                                    ? m.timestamp
-                                    : Date.parse(m.timestamp || ''),
-                                )}
+                                {timeAgo(m.timestamp)}
                               </span>
                             </div>
                           </div>
@@ -1073,11 +1070,7 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                               {m.text}
                             </span>
                             <span className="text-[var(--text-muted)] shrink-0 text-[11px]">
-                              {timeAgo(
-                                typeof m.timestamp === 'number'
-                                  ? m.timestamp
-                                  : Date.parse(m.timestamp || ''),
-                              )}
+                              {timeAgo(m.timestamp)}
                             </span>
                           </div>
                         </div>
@@ -1157,22 +1150,17 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                       {meshActivationSideLabel}
                     </span>
                   </button>
-                ) : activeTab === 'meshtastic' && meshDirectTarget ? (
-                  <button
-                    onClick={() => {
-                      setMeshDirectTarget('');
-                      setMeshAddressDraft('');
-                    }}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 border border-amber-700/40 bg-amber-950/10 text-amber-200 hover:bg-amber-950/20 hover:border-amber-500/50 transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-2 text-sm font-mono tracking-[0.2em]">
-                      <Send size={11} />
-                      DIRECT TO {meshDirectTarget.toUpperCase()}
-                    </span>
-                    <span className="text-[12px] font-mono text-amber-200/70">RETURN TO CHANNEL</span>
-                  </button>
                 ) : (
                   <>
+                    {activeTab === 'meshtastic' && meshDirectTarget && (
+                      <MeshDirectTargetChip
+                        target={meshDirectTarget}
+                        onClear={() => {
+                          setMeshDirectTarget('');
+                          setMeshAddressDraft('');
+                        }}
+                      />
+                    )}
                     <span className="text-[11px] text-cyan-400 select-none shrink-0 font-mono" style={{ textShadow: '0 0 6px rgba(34,211,238,0.4)' }}>
                       &gt;
                     </span>
