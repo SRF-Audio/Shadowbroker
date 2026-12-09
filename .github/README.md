@@ -39,6 +39,10 @@ These are plans, not features. None of them exist yet.
 - Reference point and bullseye-relative readouts
 - Better responsiveness when clicking on a crowded map
 - A Helm chart and deployment flow that is the main supported path
+- Data source: ICAO codes
+- Data source: airspace charts, air navaids, air routes and MOAs, where available
+- Data source: public NGA data feeds and other geospatial government sources
+- Maritime charts
 
 Where it makes sense, bug fixes will be offered back to upstream first.
 
