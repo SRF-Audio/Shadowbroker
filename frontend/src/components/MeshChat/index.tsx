@@ -54,8 +54,7 @@ import { useMeshChatController } from './useMeshChatController';
 import { RepBadge } from './RepBadge';
 import { MeshDirectTargetChip } from './MeshDirectTargetChip';
 import { MeshMessageText } from './MeshMessageText';
-import { timeAgo } from './utils';
-import { MSG_COLORS } from './types';
+import { meshAbsoluteTime, meshMessageKeys, meshSenderColor, timeAgo } from './utils';
 import type { MeshChatProps, Tab } from './types';
 
 function describeGateCompatConsentPrompt(action: string): string {
@@ -342,6 +341,8 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
     recentPrivateFallbackReason,
     onSettingsClick,
   } = ctrl;
+  const channelMessageKeys = meshMessageKeys(filteredMeshMessages);
+  const inboxMessageKeys = meshMessageKeys(meshInboxMessages);
 
   useEffect(() => {
     if (activeTab !== 'dms') {
@@ -1031,7 +1032,7 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                           </div>
                         )}
                         {meshInboxMessages.map((m, i) => (
-                          <div key={`${m.timestamp}-${i}`} className="py-0.5 leading-[1.65]">
+                          <div key={inboxMessageKeys[i]} className="py-0.5 leading-[1.65]">
                             <div className="flex items-start gap-1.5 text-[12px] font-mono">
                               <button
                                 onClick={(e) => handleSenderClick(m.from, e, 'meshtastic')}
@@ -1048,7 +1049,10 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                                   className="block text-amber-100/90"
                                 />
                               </div>
-                              <span className="text-[var(--text-muted)] shrink-0 text-[11px]">
+                              <span
+                                className="text-[var(--text-muted)] shrink-0 text-[11px]"
+                                title={meshAbsoluteTime(m.timestamp)}
+                              >
                                 {timeAgo(m.timestamp)}
                               </span>
                             </div>
@@ -1058,7 +1062,7 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                     )}
                     {meshView === 'channel' &&
                       filteredMeshMessages.map((m, i) => (
-                        <div key={`${m.timestamp}-${i}`} className="py-0.5 leading-[1.65]">
+                        <div key={channelMessageKeys[i]} className="py-0.5 leading-[1.65]">
                           <div className="flex gap-1.5 text-[12px] font-mono">
                             <button
                               onClick={(e) => handleSenderClick(m.from, e, 'meshtastic')}
@@ -1068,9 +1072,12 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                             </button>
                             <MeshMessageText
                               text={m.text}
-                              className={MSG_COLORS[i % MSG_COLORS.length]}
+                              className={meshSenderColor(m.from)}
                             />
-                            <span className="text-[var(--text-muted)] shrink-0 text-[11px]">
+                            <span
+                              className="text-[var(--text-muted)] shrink-0 text-[11px]"
+                              title={meshAbsoluteTime(m.timestamp)}
+                            >
                               {timeAgo(m.timestamp)}
                             </span>
                           </div>

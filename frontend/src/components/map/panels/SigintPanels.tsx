@@ -8,11 +8,18 @@ import {
   nextSequence,
   getPublicKeyAlgo,
 } from '@/mesh/meshIdentity';
+import {
+  meshAbsoluteTime,
+  meshMessageKeys,
+  sortMeshMessages,
+  toEpochSeconds,
+} from '@/components/MeshChat/utils';
 import { PROTOCOL_VERSION } from '@/mesh/meshProtocol';
 import { validateEventPayload } from '@/mesh/meshSchema';
 
 const MESH_NODE_ID_RE = /^![0-9a-f]{8}$/i;
 const PUBLIC_MESH_ADDRESS_KEY = 'sb_public_meshtastic_address';
+const PUBLIC_MESH_ACK_KEY = 'sb_public_meshtastic_notice_ack';
 
 function isMeshtasticNodeId(value: string | undefined | null): boolean {
   return !!value && MESH_NODE_ID_RE.test(value.trim());
@@ -34,6 +41,24 @@ function readStoredPublicMeshAddress(): string {
   }
 }
 
+function readPublicMeshAck(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(PUBLIC_MESH_ACK_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writePublicMeshAck(ack: boolean): void {
+  try {
+    if (ack) window.localStorage.setItem(PUBLIC_MESH_ACK_KEY, '1');
+    else window.localStorage.removeItem(PUBLIC_MESH_ACK_KEY);
+  } catch {
+    return;
+  }
+}
+
 /** Inline send-message form for SIGINT popups — routes via MeshRouter */
 export function SigintSendForm({
   destination,
@@ -49,7 +74,8 @@ export function SigintSendForm({
   const [msg, setMsg] = useState('');
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [detail, setDetail] = useState('');
-  const [warningAck, setWarningAck] = useState(false);
+  const [warningAck, setWarningAck] = useState(readPublicMeshAck);
+  const [noticeOpen, setNoticeOpen] = useState(false);
   const [publicMeshAddress, setPublicMeshAddress] = useState('');
 
   const isMesh = source === 'meshtastic';
@@ -194,7 +220,19 @@ export function SigintSendForm({
   return (
     <div className="mt-2 pt-1.5 border-t border-[var(--border-primary)]/30">
       <div className="text-[11px] text-[#666] tracking-widest mb-1">{label}</div>
-      {isMesh && (
+      {isMesh && warningAck && !noticeOpen && (
+        <div className="mb-1.5 flex items-center justify-between rounded border border-amber-500/20 bg-amber-950/10 px-2 py-1 text-[11px] text-amber-200/70">
+          <span>Public mesh acknowledged</span>
+          <button
+            type="button"
+            onClick={() => setNoticeOpen(true)}
+            className="underline hover:text-amber-100"
+          >
+            Read notice
+          </button>
+        </div>
+      )}
+      {isMesh && (!warningAck || noticeOpen) && (
         <div className="mb-1.5 rounded border border-amber-500/30 bg-amber-950/20 px-2 py-1.5">
           <div className="text-[11px] text-amber-300 tracking-widest">
             PUBLIC MESH NOTICE
@@ -212,7 +250,12 @@ export function SigintSendForm({
             <input
               type="checkbox"
               checked={warningAck}
-              onChange={(e) => setWarningAck(e.target.checked)}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setWarningAck(checked);
+                writePublicMeshAck(checked);
+                if (checked) setNoticeOpen(false);
+              }}
               className="mt-[1px]"
             />
             <span>I understand this message is public and not private.</span>
@@ -317,10 +360,13 @@ export function MeshtasticChannelFeed({ region, channel }: { region: string; cha
   const regionData = channelStats?.roots?.[region] || channelStats?.regions?.[region];
   const regionChannels = regionData?.channels || {};
   const sortedChannels = Object.entries(regionChannels).sort((a, b) => b[1] - a[1]);
-  const channelMessages = messages.filter((m) => {
-    const target = String(m.to || 'broadcast').trim().toLowerCase();
-    return target === '' || target === 'broadcast' || target === '^all';
-  });
+  const channelMessages = sortMeshMessages(
+    messages.filter((m) => {
+      const target = String(m.to || 'broadcast').trim().toLowerCase();
+      return target === '' || target === 'broadcast' || target === '^all';
+    }),
+  );
+  const channelMessageKeys = meshMessageKeys(channelMessages);
 
   if (loading)
     return <div className="text-[11px] text-cyan-400/50 animate-pulse mt-1">Loading...</div>;
@@ -374,7 +420,7 @@ export function MeshtasticChannelFeed({ region, channel }: { region: string; cha
                 m.from.toLowerCase() === publicMeshAddress.toLowerCase();
               return (
               <div
-                key={i}
+                key={channelMessageKeys[i]}
                 className={`text-[12px] font-mono py-0.5 px-1 rounded hover:bg-green-950/20 ${
                   directedToYou ? 'bg-amber-950/20 border border-amber-500/20' : ''
                 }`}
@@ -390,9 +436,9 @@ export function MeshtasticChannelFeed({ region, channel }: { region: string; cha
                   <span className="text-amber-300 ml-1">TO YOU</span>
                 )}
                 <span className="text-white/70 ml-1.5">{m.text}</span>
-                {m.timestamp && (
-                  <span className="text-[#444] ml-1">
-                    {new Date(m.timestamp).toLocaleTimeString([], {
+                {toEpochSeconds(m.timestamp) !== null && (
+                  <span className="text-[#444] ml-1" title={meshAbsoluteTime(m.timestamp)}>
+                    {new Date((toEpochSeconds(m.timestamp) as number) * 1000).toLocaleTimeString([], {
                       hour: '2-digit',
                       minute: '2-digit',
                     })}
