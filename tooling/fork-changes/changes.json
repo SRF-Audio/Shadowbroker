@@ -12,19 +12,22 @@
     {"title": "Meshtastic chat keeps the text box when replying directly", "kind": "fix", "commit": "f1fff9c"},
     {"title": "Pinned popups and the AI Intel panel allow text selection and copying", "kind": "fix", "commit": "3477a15"},
     {"title": "Proxy PATCH requests through the catch-all API route", "kind": "fix", "pr": 14, "fork_issues": [5]},
-    {"title": "Zoom to a local view when a custom pin is clicked", "kind": "fix", "pr": 15, "fork_issues": [8], "upstream_branch": "fix/pin-click-zoom-upstream"},
+    {"title": "Zoom to a local view when a custom pin is clicked", "kind": "fix", "pr": 15, "fork_issues": [8], "upstream_branch": "fix/pin-click-zoom-upstream", "upstream_pr": 796},
     {"title": "Fix squashed Meshtastic reply input beside the direct target chip", "kind": "fix", "pr": 16},
     {"title": "Wrap unbroken Meshtastic payloads in the chat view", "kind": "fix", "pr": 17},
     {"title": "Remove unused imports flagged in page.tsx", "kind": "fix", "pr": 18},
-    {"title": "Let Tools header tabs shrink so AI Intel is not clipped", "kind": "fix", "pr": 23, "fork_issues": [22], "upstream_branch": "fix/tools-header-overflow"},
+    {"title": "Let Tools header tabs shrink so AI Intel is not clipped", "kind": "fix", "pr": 23, "fork_issues": [22], "upstream_branch": "fix/tools-header-overflow", "upstream_pr": 792},
     {"title": "Sync the map pin popup when an AI Intel pin row is clicked", "kind": "fix", "pr": 24, "fork_issues": [21]},
     {"title": "Stop wheel events in pin popups from zooming the map", "kind": "fix", "pr": 25, "fork_issues": [7]},
-    {"title": "Collapse the public mesh notice once acknowledged and remember it", "kind": "fix", "pr": 26, "fork_issues": [10], "upstream_branch": "fix/meshtastic-public-ack-upstream"},
-    {"title": "Release the Meshtastic send lock on every failure path", "kind": "fix", "pr": 27, "fork_issues": [19], "upstream_branch": "fix/meshtastic-send-lock-upstream"},
+    {"title": "Collapse the public mesh notice once acknowledged and remember it", "kind": "fix", "pr": 26, "fork_issues": [10], "upstream_branch": "fix/meshtastic-public-ack-upstream", "upstream_pr": 793},
+    {"title": "Release the Meshtastic send lock on every failure path", "kind": "fix", "pr": 27, "fork_issues": [19], "upstream_branch": "fix/meshtastic-send-lock-upstream", "upstream_pr": 794},
     {"title": "Show Meshtastic chat in time order with stable rows", "kind": "fix", "pr": 28, "fork_issues": [11]},
-    {"title": "Keep base64 and non-text Meshtastic payloads out of the chat feed", "kind": "fix", "pr": 29, "fork_issues": [12], "upstream_branch": "fix/meshtastic-nontext-payloads-upstream"},
+    {"title": "Keep base64 and non-text Meshtastic payloads out of the chat feed", "kind": "fix", "pr": 29, "fork_issues": [12], "upstream_branch": "fix/meshtastic-nontext-payloads-upstream", "upstream_pr": 795},
     {"title": "Near Me is unit-aware, clickable and explicit about what it searched", "kind": "feature", "pr": 30, "fork_issues": [9]},
     {"title": "Drag pins between AI Intel layers and the ungrouped list", "kind": "feature", "pr": 31, "fork_issues": [6]},
-    {"title": "Reflect pin drag moves in the open pin modal and layer counts immediately", "kind": "fix", "pr": 33, "fork_issues": [6]}
+    {"title": "Reflect pin drag moves in the open pin modal and layer counts immediately", "kind": "fix", "pr": 33, "fork_issues": [6]},
+    {"title": "Fork README register of changes against upstream", "kind": "tooling", "pr": 34},
+    {"title": "Show non-text Meshtastic packets as labelled rows with a hide toggle", "kind": "feature", "pr": 35, "fork_issues": [12]},
+    {"title": "Clear every eslint warning in MaplibreViewer with real types and dead code removal", "kind": "fix", "pr": 37}
   ]
 }
