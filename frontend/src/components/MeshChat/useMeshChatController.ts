@@ -438,6 +438,7 @@ export function useMeshChatController({
   const [meshSessionActive, setMeshSessionActive] = useState(false);
   const [publicMeshAddress, setPublicMeshAddress] = useState('');
   const [meshView, setMeshView] = useState<'channel' | 'inbox' | 'settings' | 'message'>('channel');
+  const [showMeshPackets, setShowMeshPackets] = useState(true);
   const [meshDirectTarget, setMeshDirectTarget] = useState('');
   const [meshAddressDraft, setMeshAddressDraft] = useState('');
   const [meshMqttSettings, setMeshMqttSettings] = useState<MeshMqttSettings | null>(null);
@@ -2109,6 +2110,7 @@ export function useMeshChatController({
           channel: meshChannel,
         });
         if (meshView === 'inbox') params.set('include_direct', '1');
+        if (!showMeshPackets) params.set('include_packets', '0');
         const res = await fetch(`${API_BASE}/api/mesh/messages?${params}`);
         if (res.ok && !cancelled) {
           const data = await res.json();
@@ -2124,7 +2126,7 @@ export function useMeshChatController({
       cancelled = true;
       clearInterval(iv);
     };
-  }, [expanded, activeTab, meshRegion, meshChannel, meshView, canUsePublicMeshInput]);
+  }, [expanded, activeTab, meshRegion, meshChannel, meshView, canUsePublicMeshInput, showMeshPackets]);
 
   useEffect(() => {
     if (canUsePublicMeshInput) return;
@@ -2804,6 +2806,7 @@ export function useMeshChatController({
           channel: meshChannel,
         });
         if (directTarget) params.set('include_direct', '1');
+        if (!showMeshPackets) params.set('include_packets', '0');
         const mRes = await fetch(`${API_BASE}/api/mesh/messages?${params}`);
         if (mRes.ok) {
           const data = await mRes.json();
@@ -4742,6 +4745,8 @@ export function useMeshChatController({
     activeChannels,
     filteredMeshMessages,
     meshInboxMessages,
+    showMeshPackets,
+    setShowMeshPackets,
     // Dead Drop / DM
     contacts,
     contactList,
