@@ -35,3 +35,7 @@ This file is the only agent guidance file. Do not duplicate it elsewhere.
 - A change moves to "Merged into upstream" on its own once its head commit is an ancestor of `upstream-main`. Fast-forward `upstream-main` first. When upstream squash-merged it, the commit is never an ancestor, so set `merged_upstream` to `{"commit": "<sha on upstream-main>"}` and `upstream_pr` to the upstream PR number.
 - The summary line, "This variant adds N changes, X of which are integrated upstream.", is computed. Never write it by hand.
 - "Based on upstream" is the merge base of the change with `upstream-main`, with the `frontend/package.json` version at that commit. The README rebuilds against the current `upstream-main` tip each time, so run the script after every upstream sync.
+
+## Roadmap register
+
+- The Roadmap section of `.github/README.md` links every roadmap issue. When an issue is filed, merged or closed, update its line in the same PR or the next one. Any new roadmap issue is added to the matching group.
