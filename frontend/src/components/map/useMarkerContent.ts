@@ -6,8 +6,13 @@ export function useMarkerContent<T extends HTMLElement = HTMLDivElement>() {
   useEffect(() => {
     if (!element) return;
     const onMouseDown = (e: MouseEvent) => e.stopPropagation();
+    const onWheel = (e: WheelEvent) => e.stopPropagation();
     element.addEventListener('mousedown', onMouseDown);
-    return () => element.removeEventListener('mousedown', onMouseDown);
+    element.addEventListener('wheel', onWheel);
+    return () => {
+      element.removeEventListener('mousedown', onMouseDown);
+      element.removeEventListener('wheel', onWheel);
+    };
   }, [element]);
 
   return setElement;
