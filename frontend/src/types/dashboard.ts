@@ -1341,6 +1341,7 @@ export interface MaplibreViewerProps {
   flyToLocation: { lat: number; lng: number; zoom?: number; bounds?: [number, number, number, number]; ts?: number } | null;
   selectedEntity: SelectedEntity | null;
   pinSelectRequest?: { id: string; ts: number } | null;
+  pinsVersion?: number;
   onMouseCoords: (coords: { lat: number; lng: number }) => void;
   onRightClick: (coords: { lat: number; lng: number }) => void;
   regionDossier: RegionDossier | null;
