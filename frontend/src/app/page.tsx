@@ -534,6 +534,11 @@ export default function Dashboard() {
     [effects, activeStyle],
   );
 
+  const [pinSelectRequest, setPinSelectRequest] = useState<{ id: string; ts: number } | null>(null);
+  const handleSelectPin = useCallback((id: string) => {
+    setSelectedEntity(null);
+    setPinSelectRequest({ id, ts: Date.now() });
+  }, []);
   const [flyToLocation, setFlyToLocation] = useState<{
     lat: number;
     lng: number;
@@ -671,6 +676,7 @@ export default function Dashboard() {
             onEntityClick={setSelectedEntity}
             selectedEntity={selectedEntity}
             flyToLocation={flyToLocation}
+            pinSelectRequest={pinSelectRequest}
             gibsDate={gibsDate}
             gibsOpacity={gibsOpacity}
             sentinelDate={sentinelDate}
@@ -843,6 +849,7 @@ export default function Dashboard() {
                         <AIIntelPanel
                           embedded
                           onFlyTo={handleFlyTo}
+                          onSelectPin={handleSelectPin}
                           pinPlacementMode={pinPlacementMode}
                           onPinPlacementModeChange={setPinPlacementMode}
                         />
