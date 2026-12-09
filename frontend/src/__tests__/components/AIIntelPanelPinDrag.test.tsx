@@ -1,6 +1,6 @@
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 
 import AIIntelPanel from '@/components/AIIntelPanel';
 
@@ -29,7 +29,7 @@ function drag(source: Element, target: Element) {
 }
 
 describe('AIIntelPanel pin drag between layers', () => {
-  let patch: ReturnType<typeof vi.fn>;
+  let patch: Mock;
   let patchOk: boolean;
 
   beforeEach(() => {
