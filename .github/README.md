@@ -75,18 +75,37 @@ Nothing has been merged upstream yet.
 
 ## Roadmap
 
-These are plans, not features. None of them exist yet.
+These are plans, not features. None of them exist yet. Each is tracked as an issue, and every item is built small and upstream-clean so a PR to upstream can be attempted, even where it is expected to stay in the fork.
 
-- Hover quick-view on tracks, in the style of C2 hover tooltips
-- Primary and secondary track selection, with a swappable measurement line showing bearing and range to the target, units selectable with nautical miles and knots as the default
-- Velocity vectors
-- Reference point and bullseye-relative readouts
-- Better responsiveness when clicking on a crowded map
-- A Helm chart and deployment flow that is the main supported path
-- Data source: ICAO codes
-- Data source: airspace charts, air navaids, air routes and MOAs, where available
-- Data source: public NGA data feeds and other geospatial government sources
-- Maritime charts
+### Tracks and interaction
+
+- Fix vessel and satellite flicker: [#40](https://github.com/SRF-Audio/ShadowBroker-C2/issues/40)
+- Reliable first-click selection with a hover highlight: [#41](https://github.com/SRF-Audio/ShadowBroker-C2/issues/41)
+- Hover quick-view showing type and ID, with a stacked list in clusters: [#42](https://github.com/SRF-Audio/ShadowBroker-C2/issues/42), [#45](https://github.com/SRF-Audio/ShadowBroker-C2/issues/45)
+- Primary and secondary track selection: [#48](https://github.com/SRF-Audio/ShadowBroker-C2/issues/48)
+- Measurement line with bearing and range, nautical miles and knots by default, selectable units: [#46](https://github.com/SRF-Audio/ShadowBroker-C2/issues/46), [#49](https://github.com/SRF-Audio/ShadowBroker-C2/issues/49)
+- BRAA fields and magnetic bearing: [#51](https://github.com/SRF-Audio/ShadowBroker-C2/issues/51), [#52](https://github.com/SRF-Audio/ShadowBroker-C2/issues/52)
+- Velocity vectors: [#50](https://github.com/SRF-Audio/ShadowBroker-C2/issues/50), [#47](https://github.com/SRF-Audio/ShadowBroker-C2/issues/47)
+- Bullseye reference point and relative readouts: [#53](https://github.com/SRF-Audio/ShadowBroker-C2/issues/53)
+- Better responsiveness on a crowded map and smoother satellite motion: [#44](https://github.com/SRF-Audio/ShadowBroker-C2/issues/44), [#54](https://github.com/SRF-Audio/ShadowBroker-C2/issues/54)
+
+### Deployment
+
+- Helm secrets by reference: [#43](https://github.com/SRF-Audio/ShadowBroker-C2/issues/43)
+- Production-ready published Helm chart and Argo CD example: [#65](https://github.com/SRF-Audio/ShadowBroker-C2/issues/65)
+
+### Data layers
+
+- ICAO codes, airports, navaids, operator codes: [#55](https://github.com/SRF-Audio/ShadowBroker-C2/issues/55), [#57](https://github.com/SRF-Audio/ShadowBroker-C2/issues/57), [#58](https://github.com/SRF-Audio/ShadowBroker-C2/issues/58), [#59](https://github.com/SRF-Audio/ShadowBroker-C2/issues/59)
+- Airspace and MOAs: [#60](https://github.com/SRF-Audio/ShadowBroker-C2/issues/60)
+- Ports and maritime charts: [#61](https://github.com/SRF-Audio/ShadowBroker-C2/issues/61), [#56](https://github.com/SRF-Audio/ShadowBroker-C2/issues/56), [#67](https://github.com/SRF-Audio/ShadowBroker-C2/issues/67)
+- Government geospatial sources: [#62](https://github.com/SRF-Audio/ShadowBroker-C2/issues/62)
+- Environment and electromagnetic overlays: [#68](https://github.com/SRF-Audio/ShadowBroker-C2/issues/68), [#69](https://github.com/SRF-Audio/ShadowBroker-C2/issues/69), [#70](https://github.com/SRF-Audio/ShadowBroker-C2/issues/70), [#71](https://github.com/SRF-Audio/ShadowBroker-C2/issues/71), [#72](https://github.com/SRF-Audio/ShadowBroker-C2/issues/72), [#73](https://github.com/SRF-Audio/ShadowBroker-C2/issues/73), [#74](https://github.com/SRF-Audio/ShadowBroker-C2/issues/74), [#75](https://github.com/SRF-Audio/ShadowBroker-C2/issues/75), [#76](https://github.com/SRF-Audio/ShadowBroker-C2/issues/76), [#77](https://github.com/SRF-Audio/ShadowBroker-C2/issues/77)
+- Research spikes: [#63](https://github.com/SRF-Audio/ShadowBroker-C2/issues/63), [#64](https://github.com/SRF-Audio/ShadowBroker-C2/issues/64), [#78](https://github.com/SRF-Audio/ShadowBroker-C2/issues/78), [#79](https://github.com/SRF-Audio/ShadowBroker-C2/issues/79)
+
+### Later
+
+- Deep cleanup and architecture optimization: [#66](https://github.com/SRF-Audio/ShadowBroker-C2/issues/66)
 
 Where it makes sense, bug fixes will be offered back to upstream first.
 
