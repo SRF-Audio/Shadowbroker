@@ -1,6 +1,6 @@
 {
   "ignore": {
-    "prs": [3, 32, 38, 39, 80],
+    "prs": [3, 32, 38, 39, 80, 85],
     "commits": ["26a71c4"]
   },
   "changes": [
@@ -8,10 +8,10 @@
     {"title": "AGENTS.md standing rules", "kind": "tooling", "pr": 2},
     {"title": "Tag published fork images and print ArgoCD pins", "kind": "tooling", "pr": 4},
     {"title": "Pin popups, API list sizing and Meshtastic message age (upstream PR 790)", "kind": "fix", "commit": "b407612", "upstream_issues": [781, 782, 784, 785], "upstream_pr": 790},
-    {"title": "Scale bar remembers the chosen distance unit", "kind": "feature", "commit": "616677a"},
-    {"title": "Meshtastic chat keeps the text box when replying directly", "kind": "fix", "commit": "f1fff9c"},
-    {"title": "Pinned popups and the AI Intel panel allow text selection and copying", "kind": "fix", "commit": "3477a15"},
-    {"title": "Proxy PATCH requests through the catch-all API route", "kind": "fix", "pr": 14, "fork_issues": [5]},
+    {"title": "Scale bar remembers the chosen distance unit", "kind": "feature", "commit": "616677a", "upstream_issues": [788], "upstream_branch": "fix/scale-bar-unit-persist", "upstream_pr": 798},
+    {"title": "Meshtastic chat keeps the text box when replying directly", "kind": "fix", "commit": "f1fff9c", "upstream_issues": [789], "upstream_branch": "fix/meshtastic-direct-reply", "upstream_pr": 799},
+    {"title": "Pinned popups and the AI Intel panel allow text selection and copying", "kind": "fix", "commit": "3477a15", "upstream_issues": [787], "upstream_branch": "fix/text-selection-upstream", "upstream_pr": 800},
+    {"title": "Proxy PATCH requests through the catch-all API route", "kind": "fix", "pr": 14, "fork_issues": [5], "upstream_issues": [782], "upstream_branch": "fix/proxy-patch-method", "upstream_pr": 797},
     {"title": "Zoom to a local view when a custom pin is clicked", "kind": "fix", "pr": 15, "fork_issues": [8], "upstream_branch": "fix/pin-click-zoom-upstream", "upstream_pr": 796},
     {"title": "Fix squashed Meshtastic reply input beside the direct target chip", "kind": "fix", "pr": 16},
     {"title": "Wrap unbroken Meshtastic payloads in the chat view", "kind": "fix", "pr": 17},
