@@ -6,11 +6,26 @@ This file is the only agent guidance file. Do not duplicate it elsewhere.
 
 - `main` is the fork's default and integration branch. `upstream-main` is a fast-forward-only mirror of BigBodyCobain/Shadowbroker `main` and is never committed to.
 - Every change goes to this fork first. Open a pull request into the fork's `main`; do not commit straight to `main`.
-- The owner runs the fork in production. A change is live once its fork PR merges and is deployed. Only after the owner verifies it live is an upstream PR prepared.
+- The owner runs the fork in production. A change is live once its fork PR merges and is deployed.
 - Fork PR bodies use `Fixes #n` only when the PR fully resolves the issue, so merging closes it. A partial fix or a step toward an epic uses `Refs #n` and the issue gets a comment saying what remains.
-- Upstream-bound fixes are branches named `fix/...` cut from `upstream-main`, so the upstream diff is clean. Fork-only work is cut from `main`.
-- The owner opens upstream PRs in the browser. Hand over the pair `SRF-Audio/ShadowBroker-C2:<branch>` to `BigBodyCobain/Shadowbroker:main`, plus a ready-to-paste title and body.
-- Upstream PR bodies follow upstream's template, use `Fixes #n`, and disclose AI assistance. Commit messages use `Refs BigBodyCobain/Shadowbroker#n`, never `Fixes`.
+- Commit messages use `Refs BigBodyCobain/Shadowbroker#n`, never `Fixes`.
+
+## Fork to upstream flow
+
+Every change follows the same steps. Nothing is opened on upstream by hand and nothing skips a step.
+
+1. File a fork issue from the Fix or improvement form. Its Problem, Steps to reproduce, Expected behavior, Actual behavior and Upstream issue fields become the upstream PR description, so write them for upstream readers.
+2. Open a fork PR into `main` using the PR template. The Summary and Test plan sections become the upstream PR's Fix and Test plan sections. The body carries `Fixes #n` for the fork issue.
+3. Upstream-bound work is on `fix/<slug>-upstream`, cut from `upstream-main`. Fork-only work uses any other name and is cut from `main`. The name alone decides, and the `upstream-clean` check fails an upstream-bound branch that contains fork-only commits or touches a path listed in `tooling/upstream/fork_paths.txt`.
+4. A fix that depends on fork-only code is not upstream-bound. Name it `fix/<slug>`, say what it depends on in the PR, and recut it from `upstream-main` as `fix/<slug>-upstream` once the dependency has landed upstream.
+5. The PR adds its entry to `tooling/fork-changes/changes.json` with `pr` set. The Upstream PR workflow refuses to proceed without it.
+6. All required checks pass, then the PR merges with a merge commit. Squash and rebase are disabled because the register relies on the branch head being an ancestor of `main`.
+7. Never delete a `fix/*-upstream` branch while its upstream PR is open. The upstream PR is opened from it.
+8. After merge, the Upstream PR workflow waits at the `upstream` environment for the owner to approve after verifying the change live. On approval it opens `SRF-Audio:<branch>` against `BigBodyCobain/Shadowbroker:main` with `maintainer_can_modify` false, comments the upstream PR link on the fork issue, and opens a bookkeeping PR that records `upstream_branch` and `upstream_pr` and regenerates the README register. Merge that PR.
+9. Upstream PR bodies disclose AI assistance. The workflow adds the disclosure line, so do not write one by hand in the fork PR.
+10. When upstream merges, fast-forward `upstream-main`, rerun `tooling/bin/fork-changes`, and merge `upstream-main` into `main`.
+
+The workflow authenticates with a classic personal access token with only the `public_repo` scope, stored as the `UPSTREAM_PR_TOKEN` secret of the `upstream` environment. `GITHUB_TOKEN` cannot write outside the fork, a fine-grained token cannot write to repositories the owner does not own, and a GitHub App cannot be installed on upstream. Never use that token for anything else and never expose it to a workflow outside the `upstream` environment.
 
 ## Comments
 
@@ -31,7 +46,7 @@ This file is the only agent guidance file. Do not duplicate it elsewhere.
 
 - `.github/README.md` lists every change that differs from upstream, each paired with the upstream version and commit it descends from, and a "Merged into upstream" section. The sections between `## Features that differ from ShadowBroker` and `## Roadmap` are generated. Never edit them by hand.
 - The source of truth is `tooling/fork-changes/changes.json` plus git history. Regenerate with `git fetch origin main upstream-main && tooling/bin/fork-changes`. `tooling/bin/fork-changes --check` fails if the README is stale or a merged PR is missing from the manifest.
-- Every fork PR that merges into `main` and changes behavior or tooling adds an entry to the manifest in the same PR or the next one. Entries use `pr` for a PR merge, or `commit` for a merge made without a PR. Docs-only PRs go in `ignore.prs`. Fields: `kind` is `feature`, `fix` or `tooling`; `fork_issues` and `upstream_issues` are issue numbers; `upstream_branch` is the `fix/...-upstream` branch cut from `upstream-main`, set only once it exists and the owner has verified the change live; `upstream_pr` is set when the owner opens the upstream PR.
+- Every fork PR that merges into `main` and changes behavior or tooling adds an entry to the manifest in the same PR or the next one. Entries use `pr` for a PR merge, or `commit` for a merge made without a PR. Docs-only PRs go in `ignore.prs`. Fields: `kind` is `feature`, `fix` or `tooling`; `fork_issues` and `upstream_issues` are issue numbers; `upstream_branch` and `upstream_pr` are written by the Upstream PR workflow's bookkeeping PR once the owner has approved the upstream submission.
 - A change moves to "Merged into upstream" on its own once its head commit is an ancestor of `upstream-main`. Fast-forward `upstream-main` first. When upstream squash-merged it, the commit is never an ancestor, so set `merged_upstream` to `{"commit": "<sha on upstream-main>"}` and `upstream_pr` to the upstream PR number.
 - The summary line, "This variant adds N changes, X of which are integrated upstream.", is computed. Never write it by hand.
 - "Based on upstream" is the merge base of the change with `upstream-main`, with the `frontend/package.json` version at that commit. The README rebuilds against the current `upstream-main` tip each time, so run the script after every upstream sync.
