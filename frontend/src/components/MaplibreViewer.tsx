@@ -44,7 +44,7 @@ import { PIN_CATEGORY_LABELS, PIN_CATEGORY_COLORS, type AIIntelGeoJSON, type Pin
 import { getAllPinIcons } from '@/components/map/pinIcons';
 import { AIIntelPinDetail } from '@/components/map/AIIntelPinDetail';
 import { PinLayerSelect } from '@/components/map/PinLayerSelect';
-import { useMarkerContent } from '@/components/map/useMarkerContent';
+import { useMarkerFormControls } from '@/components/map/useMarkerFormControls';
 
 import {
   svgPlaneCyan,
@@ -490,7 +490,7 @@ const MaplibreViewer = ({
   const [pinCategory, setPinCategory] = useState<PinCategory>('custom');
   const [pinLayer, setPinLayer] = useState(''); // "" = ungrouped
   const [pinSaving, setPinSaving] = useState(false);
-  const pinDialogRef = useMarkerContent();
+  const pinDialogRef = useMarkerFormControls();
   const [aiIntelPins, setAiIntelPins] = useState<AIIntelPinData[]>([]);
   const [aiIntelRefreshTick, setAiIntelRefreshTick] = useState(0);
   // Currently-open AI Intel pin detail popup (pin id)
