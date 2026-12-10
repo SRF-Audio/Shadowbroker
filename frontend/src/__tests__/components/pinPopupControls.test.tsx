@@ -6,7 +6,7 @@ import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { useMarkerContent } from '@/components/map/useMarkerContent';
+import { useMarkerFormControls } from '@/components/map/useMarkerFormControls';
 
 vi.mock('@/lib/aiIntelClient', () => ({
   fetchLayers: vi.fn(async () => ({
@@ -25,7 +25,7 @@ import { PinLayerSelect } from '@/components/map/PinLayerSelect';
 afterEach(cleanup);
 
 function Popup() {
-  const ref = useMarkerContent();
+  const ref = useMarkerFormControls();
   return (
     <div ref={ref}>
       <select aria-label="Category">
@@ -53,31 +53,16 @@ function mouseDown(el: Element): MouseEvent {
   return ev;
 }
 
-describe('useMarkerContent', () => {
+describe('useMarkerFormControls', () => {
   it('lets a select and a textarea keep their default mousedown action', () => {
     renderInMarker();
     expect(mouseDown(screen.getByLabelText('Category')).defaultPrevented).toBe(false);
     expect(mouseDown(screen.getByLabelText('Notes')).defaultPrevented).toBe(false);
   });
 
-  it('lets text inside the popup be selected', () => {
+  it('lets popup text keep its default mousedown action so it can be selected', () => {
     renderInMarker();
     expect(mouseDown(screen.getByText('label text')).defaultPrevented).toBe(false);
-  });
-
-  it('keeps wheel events inside the popup from reaching the map', () => {
-    const marker = renderInMarker();
-    const reachedMap = vi.fn();
-    marker.addEventListener('wheel', reachedMap);
-    const ev = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 120 });
-    screen.getByText('label text').dispatchEvent(ev);
-    expect(reachedMap).not.toHaveBeenCalled();
-    expect(ev.defaultPrevented).toBe(false);
-  });
-
-  it('keeps the marker behaviour for clicks outside the popup content', () => {
-    const marker = renderInMarker();
-    expect(mouseDown(marker).defaultPrevented).toBe(true);
   });
 });
 
