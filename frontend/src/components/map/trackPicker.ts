@@ -55,3 +55,7 @@ export function pickNearestFeature<F extends PickableFeature>(
   }
   return best;
 }
+
+export function isBlankMapClick(hits: ReadonlyArray<unknown> | null | undefined): boolean {
+  return !hits || hits.length === 0;
+}
