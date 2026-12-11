@@ -4,7 +4,7 @@
 
 <h1 align="center">ShadowBroker-C2</h1>
 
-<p align="center"><strong>A fork of ShadowBroker with air command and control ergonomics, and a Kubernetes-first deployment story.</strong></p>
+<p align="center"><strong>A fork of ShadowBroker with air command and control (C2) ergonomics, and a Kubernetes-first deployment story.</strong></p>
 
 ---
 
