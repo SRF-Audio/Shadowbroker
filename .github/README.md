@@ -25,7 +25,7 @@ It is a personal project. It is not affiliated with or endorsed by the upstream 
 
 ## Features that differ from ShadowBroker
 
-This variant adds 38 changes, 1 of which are integrated upstream.
+This variant adds 39 changes, 1 of which are integrated upstream.
 
 Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3), the tip of `upstream-main`. The full fork diff is [upstream-main...main](https://github.com/SRF-Audio/ShadowBroker-C2/compare/upstream-main...main).
 
@@ -69,6 +69,7 @@ Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCoba
 | Open the article link when a news headline has no map coordinates (upstream flow) | [#126](https://github.com/SRF-Audio/ShadowBroker-C2/pull/126) | [#124](https://github.com/SRF-Audio/ShadowBroker-C2/issues/124) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...63b570e40c9643d8d94f7666d71d7899565fadac) | [Upstream PR #807](https://github.com/BigBodyCobain/Shadowbroker/pull/807) open |
 | Keep map popups clear of HUD panels with a callout to the track | [#130](https://github.com/SRF-Audio/ShadowBroker-C2/pull/130) | [#128](https://github.com/SRF-Audio/ShadowBroker-C2/issues/128) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...f82fc063aa1e1c0a7fc5e20e8be9c868956b149b) | [Upstream PR #809](https://github.com/BigBodyCobain/Shadowbroker/pull/809) open |
 | Clear the four AIIntelPanel lint warnings upstream | [#133](https://github.com/SRF-Audio/ShadowBroker-C2/pull/133) | [#92](https://github.com/SRF-Audio/ShadowBroker-C2/issues/92) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/39154af47a359382e945e5761f7047a8d70d6e8b...e10c4b2d3c15eba552b37ab2ca1d856cfccc7343) | [Upstream PR #808](https://github.com/BigBodyCobain/Shadowbroker/pull/808) open |
+| Clear the 14 eslint warnings in MaplibreViewer | [#146](https://github.com/SRF-Audio/ShadowBroker-C2/pull/146) | [#143](https://github.com/SRF-Audio/ShadowBroker-C2/issues/143) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/07db4be00d2067173de8e279b2e7abffdccf44ae...fa05841097219e73f21d6b9faebf541e3916c84e) | [Upstream PR #810](https://github.com/BigBodyCobain/Shadowbroker/pull/810) open |
 
 ### Tooling and architecture
 
