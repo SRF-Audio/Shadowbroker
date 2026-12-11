@@ -25,7 +25,7 @@ It is a personal project. It is not affiliated with or endorsed by the upstream 
 
 ## Features that differ from ShadowBroker
 
-This variant adds 32 changes, 1 of which are integrated upstream.
+This variant adds 34 changes, 1 of which are integrated upstream.
 
 Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3), the tip of `upstream-main`. The full fork diff is [upstream-main...main](https://github.com/SRF-Audio/ShadowBroker-C2/compare/upstream-main...main).
 
@@ -65,6 +65,7 @@ Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCoba
 | Open the article link when a news headline has no map coordinates | [#98](https://github.com/SRF-Audio/ShadowBroker-C2/pull/98) | [#97](https://github.com/SRF-Audio/ShadowBroker-C2/issues/97) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...a44d9f3572c20ba5b9e097c5bb6de31c783fa45d) | Fork only |
 | Keep map popups clear of HUD panels with a callout back to the track | [#101](https://github.com/SRF-Audio/ShadowBroker-C2/pull/101) | [#100](https://github.com/SRF-Audio/ShadowBroker-C2/issues/100) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/f6a599ac7c9357e23f411fc10539376e3cca4b44...adb13cd6761b9482a62ae4ea842a220753cd1993) | Fork only |
 | Switch selection in one click and clear only on a blank map click | [#99](https://github.com/SRF-Audio/ShadowBroker-C2/pull/99) | [#41](https://github.com/SRF-Audio/ShadowBroker-C2/issues/41) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/64f1b4d046cf8103b682761c321c75a17b1b4529...66d6179457de2a414e7d658fc208dc196ccd92bf) | Fork only |
+| Open the article link when a news headline has no map coordinates (upstream flow) | [#126](https://github.com/SRF-Audio/ShadowBroker-C2/pull/126) | [#124](https://github.com/SRF-Audio/ShadowBroker-C2/issues/124) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...63b570e40c9643d8d94f7666d71d7899565fadac) | Fork only |
 
 ### Tooling and architecture
 
@@ -74,6 +75,7 @@ Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCoba
 | AGENTS.md standing rules | [#2](https://github.com/SRF-Audio/ShadowBroker-C2/pull/2) | none | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/d45b192efcc52df05eef4f424b75064ef27f4ad2...d9a83e5fca437af3c0d5cc577883fefffbce60a4) | Fork only |
 | Tag published fork images and print ArgoCD pins | [#4](https://github.com/SRF-Audio/ShadowBroker-C2/pull/4) | none | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/505bc9c505b25877ef8906141bfe6359ac5dfe52...f5e59872e895059b8005caf64440fc50619d7419) | Fork only |
 | Fork README register of changes against upstream | [#34](https://github.com/SRF-Audio/ShadowBroker-C2/pull/34) | none | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/b0bece9f288ecab8da3b204f362804c441e84eac...ad6606a11458615e20f81b854f3d8dce7a8ccbfe) | Fork only |
+| Fork to upstream PR flow with upstream-clean check and approval gate | [#89](https://github.com/SRF-Audio/ShadowBroker-C2/pull/89) | none | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/0cae56ab77af927787f55617a8b7e4e7c16e137e...045bfa2e89f8cb6c30c174e6fe14988c5107e679) | Fork only |
 
 ## Merged into upstream
 
