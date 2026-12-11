@@ -12,12 +12,25 @@ env:
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      image_frontend: ${{ steps.paths.outputs.image_frontend }}
+      image_backend: ${{ steps.paths.outputs.image_backend }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - id: paths
+        run: python3 -I tooling/ci/changed_paths.py --event "${{ github.event_name }}"
+
   ci-gate:
     name: CI Gate
     uses: ./.github/workflows/ci.yml
 
   build-frontend:
-    needs: ci-gate
+    needs: [ci-gate, changes]
+    if: needs.changes.outputs.image_frontend == 'true'
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -108,7 +121,8 @@ jobs:
             $(printf '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend@sha256:%s ' *)
 
   build-backend:
-    needs: ci-gate
+    needs: [ci-gate, changes]
+    if: needs.changes.outputs.image_backend == 'true'
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read

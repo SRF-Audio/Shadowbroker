@@ -30,6 +30,16 @@ Opening a PR on a commit that already ran CI (for example reopening a PR under a
 
 The workflow authenticates with a classic personal access token with only the `public_repo` scope, stored as the `UPSTREAM_PR_TOKEN` secret of the `upstream` environment. `GITHUB_TOKEN` cannot write outside the fork, a fine-grained token cannot write to repositories the owner does not own, and a GitHub App cannot be installed on upstream. Never use that token for anything else and never expose it to a workflow outside the `upstream` environment.
 
+## Path-aware CI
+
+- `tooling/ci/changed_paths.py` reads the files a pull request changes and maps them to job groups in `tooling/ci/paths.json`. Each workflow starts with a `changes` job and gates jobs with `if:`.
+- Never use workflow-level `paths:` filters. A workflow that does not start leaves its required checks at Expected forever; a job skipped by `if:` reports as skipped and satisfies the ruleset.
+- Pushes, tags and any change whose files cannot be determined run every job. A changed file that no rule claims runs the product jobs (frontend, backend, Windows), so an unknown path never skips a check.
+- Always run on pull requests: `upstream-clean`, `Secret Scan`, `Detect changed paths`. Docs-only changes run only `docs` (codespell and Prettier on the changed Markdown files; `.github/README.md` is generated and excluded from Prettier).
+- Backend smoke tests read `.env.example`, `docker-compose*.yml` and `docs/mesh/`, so those paths are in the backend group. When a test starts reading another path outside its own directory, add that path to the group in `paths.json`.
+- Image builds on pull requests run only when frontend or backend inputs change.
+- Pinned doc tooling lives in `tooling/ci/docs` (hash-locked); bump versions there.
+
 ## Comments
 
 - No comments in any file type: Python, TypeScript, YAML, Dockerfiles, shell, Helm values. LLM-written comments are noise and rot by default.
