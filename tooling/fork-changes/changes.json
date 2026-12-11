@@ -37,6 +37,6 @@
     {"title": "Keep map popups clear of HUD panels with a callout back to the track", "kind": "fix", "pr": 101, "fork_issues": [100]},
     {"title": "Switch selection in one click and clear only on a blank map click", "kind": "fix", "pr": 99, "fork_issues": [41]},
     {"title": "Fork to upstream PR flow with upstream-clean check and approval gate", "kind": "tooling", "pr": 89},
-    {"title": "Open the article link when a news headline has no map coordinates (upstream flow)", "kind": "fix", "pr": 126, "fork_issues": [124]}
+    {"title": "Open the article link when a news headline has no map coordinates (upstream flow)", "kind": "fix", "pr": 126, "fork_issues": [124], "upstream_branch": "fix/news-headline-link-upstream", "upstream_pr": 807}
   ]
 }

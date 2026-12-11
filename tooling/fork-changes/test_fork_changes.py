@@ -1,5 +1,7 @@
 import importlib.machinery
 import importlib.util
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,6 +10,7 @@ loader = importlib.machinery.SourceFileLoader("fork_changes", str(SCRIPT))
 spec = importlib.util.spec_from_loader("fork_changes", loader)
 fc = importlib.util.module_from_spec(spec)
 loader.exec_module(fc)
+REAL_GIT, REAL_OUT, REAL_ROOT = fc.git, fc.out, fc.ROOT
 
 
 def described(title, merged_at=None, kind="fix", **extra):
@@ -51,6 +54,70 @@ class Status(unittest.TestCase):
     def test_branch_ready(self):
         self.assertIn(
             "not yet opened", fc.upstream_status({"upstream_branch": "fix/x"})
+        )
+
+
+class Resolve(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = self.tmp.name
+        fc.git, fc.out, fc.ROOT = REAL_GIT, REAL_OUT, self.root
+        self.addCleanup(self.restore)
+        self.sh("init", "-q", "-b", "origin/upstream-main")
+        self.sh("config", "user.email", "t@example.com")
+        self.sh("config", "user.name", "t")
+        self.sh("config", "commit.gpgsign", "false")
+        self.sh("commit", "-q", "--allow-empty", "-m", "base")
+
+    def restore(self):
+        fc.git, fc.out, fc.ROOT = REAL_GIT, REAL_OUT, REAL_ROOT
+
+    def sh(self, *args):
+        subprocess.run(["git", *args], cwd=self.root, check=True, capture_output=True)
+
+    def merge_pr(self, number, owner, branch):
+        self.sh("checkout", "-q", "-b", branch)
+        self.sh("commit", "-q", "--allow-empty", "-m", branch)
+        self.sh("checkout", "-q", "-")
+        self.sh("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from {owner}/{branch}", branch)
+
+    def test_upstream_pr_with_the_same_number_is_ignored(self):
+        self.merge_pr(33, "someone", "feat/theirs")
+        self.sh("branch", "origin/main")
+        self.sh("checkout", "-q", "origin/main")
+        self.merge_pr(33, "SRF-Audio", "fix/ours")
+        found = fc.resolve_commit({"pr": 33})
+        self.assertEqual(
+            fc.out("log", "-1", "--format=%s", found),
+            "Merge pull request #33 from SRF-Audio/fix/ours",
+        )
+
+    def test_two_fork_merges_of_one_number_are_still_an_error(self):
+        self.sh("branch", "origin/main")
+        self.sh("checkout", "-q", "origin/main")
+        self.merge_pr(33, "SRF-Audio", "fix/a")
+        self.merge_pr(33, "SRF-Audio", "fix/b")
+        with self.assertRaises(SystemExit):
+            fc.resolve_commit({"pr": 33})
+
+
+class Bookkeeping(unittest.TestCase):
+    def test_register_prs_are_never_reported_missing(self):
+        for subject in (
+            "Merge pull request #135 from SRF-Audio/bot/register-upstream-pr-126",
+            "Merge pull request #134 from SRF-Audio/docs/register-pr-126",
+        ):
+            self.assertTrue(fc.BOOKKEEPING.match(subject))
+
+    def test_other_merges_still_need_a_manifest_entry(self):
+        self.assertFalse(
+            fc.BOOKKEEPING.match("Merge pull request #136 from SRF-Audio/fix/other")
+        )
+        self.assertFalse(
+            fc.BOOKKEEPING.match(
+                "Merge pull request #5 from someone/docs/register-pr-1"
+            )
         )
 
 
