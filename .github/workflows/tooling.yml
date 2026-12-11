@@ -13,7 +13,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      code: ${{ steps.paths.outputs.code }}
+      docs: ${{ steps.paths.outputs.docs }}
+      helm: ${{ steps.paths.outputs.helm }}
+      toolchain: ${{ steps.paths.outputs.toolchain }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - id: paths
+        run: python3 -I tooling/ci/changed_paths.py --event "${{ github.event_name }}"
+
   no-comments:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -25,6 +41,8 @@ jobs:
         run: python3 -I -m unittest discover -s tooling/fork-changes
       - name: Upstream flow tests
         run: python3 -I -m unittest discover -s tooling/upstream
+      - name: Path-aware CI tests
+        run: python3 -I -m unittest discover -s tooling/ci
       - name: Whole-file check on fork-owned paths
         run: python3 -I tooling/hooks/no_added_comments.py --whole tooling renovate.json .github/workflows/tooling.yml .github/workflows/upstream-pr.yml .github/ISSUE_TEMPLATE
       - name: Added lines in this change
@@ -44,6 +62,8 @@ jobs:
         run: python3 -I tooling/upstream/clean_check.py --branch "$BRANCH" --head "$HEAD_SHA"
 
   lint:
+    needs: changes
+    if: needs.changes.outputs.helm == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -52,7 +72,20 @@ jobs:
       - name: Helm lint, template and kubeconform
         run: bash tooling/lint/helm-lint
 
+  docs:
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 2
+      - name: Spelling and formatting of changed Markdown
+        run: bash tooling/ci/docs-check
+
   toolchain-image:
+    needs: changes
+    if: needs.changes.outputs.toolchain == 'true'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
