@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Record an opened upstream PR in tooling/fork-changes/changes.json for the fork PR that carried the fix."""
+"""Record an opened upstream PR in tooling/fork-changes/changes.json, adding the fork PR's entry when it has none.
+
+Upstream-bound branches may not touch tooling/, so the entry cannot ride in the fix PR itself.
+"""
 
 import argparse
 import json
@@ -26,14 +29,18 @@ def find_entry(data, pr):
     for entry in data["changes"]:
         if entry.get("pr") == pr:
             return entry
-    raise SystemExit(f"fork PR {pr} has no entry in the changes manifest")
+    return None
 
 
-def record(data, pr, branch, upstream_pr):
+def record(data, pr, branch, upstream_pr, title, fork_issue):
     entry = find_entry(data, pr)
+    if entry is None:
+        entry = {"title": title, "kind": "fix", "pr": pr}
+        if fork_issue is not None:
+            entry["fork_issues"] = [fork_issue]
+        data["changes"].append(entry)
     entry["upstream_branch"] = branch
-    if upstream_pr is not None:
-        entry["upstream_pr"] = upstream_pr
+    entry["upstream_pr"] = upstream_pr
     return data
 
 
@@ -42,16 +49,13 @@ def main():
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--pr", type=int, required=True)
     parser.add_argument("--branch", required=True)
-    parser.add_argument("--upstream-pr", type=int)
-    parser.add_argument("--verify", action="store_true")
+    parser.add_argument("--upstream-pr", type=int, required=True)
+    parser.add_argument("--title", required=True)
+    parser.add_argument("--fork-issue", type=int)
     args = parser.parse_args()
     data = json.loads(args.manifest.read_text())
-    if args.verify:
-        find_entry(data, args.pr)
-        return 0
-    if args.upstream_pr is None:
-        parser.error("--upstream-pr is required unless --verify is given")
-    args.manifest.write_text(render(record(data, args.pr, args.branch, args.upstream_pr)))
+    record(data, args.pr, args.branch, args.upstream_pr, args.title, args.fork_issue)
+    args.manifest.write_text(render(data))
     return 0
 
 
