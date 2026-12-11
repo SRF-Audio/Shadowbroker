@@ -42,6 +42,12 @@
     {"title": "Keep map popups clear of HUD panels with a callout to the track", "kind": "fix", "pr": 130, "fork_issues": [128], "upstream_branch": "fix/hud-popup-callout-upstream", "upstream_pr": 809},
     {"title": "Let the Upstream PR workflow add the register entry itself", "kind": "tooling", "pr": 125},
     {"title": "Clear the four AIIntelPanel lint warnings upstream", "kind": "fix", "pr": 133, "fork_issues": [92], "upstream_branch": "fix/ai-intel-panel-lint-upstream", "upstream_pr": 808},
+    {"title": "Clear the 14 eslint warnings in MaplibreViewer", "kind": "fix", "pr": 146, "fork_issues": [143], "upstream_branch": "fix/maplibre-viewer-lint-upstream", "upstream_pr": 810},
+    {"title": "Make all cluster layers clickable and add a PSK spot popup", "kind": "feature", "pr": 138, "fork_issues": [41]},
+    {"title": "Let the Upstream PR workflow be started by hand and tolerate register gaps", "kind": "tooling", "pr": 139},
+    {"title": "Open a popup for internet outage markers", "kind": "feature", "pr": 142, "fork_issues": [141]},
+    {"title": "Open popups for thermal hotspot and malware C2 markers", "kind": "feature", "pr": 145, "fork_issues": [141]},
+    {"title": "Run only the CI jobs a change needs", "kind": "tooling", "pr": 147},
     {"title": "Popup HUD avoidance returns to place, sees the left panel and fits wide popups", "kind": "fix", "pr": 156, "fork_issues": [155]}
   ]
 }
