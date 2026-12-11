@@ -44,7 +44,7 @@ The workflow authenticates with a classic personal access token with only the `p
 
 - When a change depends on an open PR, base the second PR on the first PR's branch, not on `main`. GitHub then shows only the second PR's own changes and enforces the order.
 - Merge bottom-up, always with a merge commit (the ruleset allows nothing else). Never squash or rebase a lower PR: the upper branches contain its commits and would be left with duplicates and conflicts.
-- Never merge an upper PR into a lower branch. Keep the lower PR's head branch until the upper PR has been retargeted to `main`; the repository setting "Automatically delete head branches" is what makes GitHub retarget the upper PR automatically when the lower one merges.
+- Never merge an upper PR into a lower branch. With the repository setting "Automatically delete head branches" on, GitHub retargets the upper PR to `main` when the lower one merges. With it off, retarget by hand before deleting the lower branch.
 - Update an upper branch by merging the lower branch (or `main`) into it. Never rebase or force-push a branch that another PR is built on.
 - `ci.yml` and `docker-publish.yml` run on every pull request regardless of base so stacked PRs get every required check. The ruleset only gates `main`, so a PR into a lower branch is not blocked by it; required checks must be green before the lowest PR merges, and the retargeted upper PR keeps the checks already run on its head commit.
 - The Upstream PR workflow only fires when a `fix/*` PR merges into `main`, so a `fix/*` PR stacked on another branch opens its upstream PR after retargeting and merging into `main`. Do not stack one upstream-bound `fix/*` branch on another: each clean branch is cut from `upstream-main` and must stay independent.
