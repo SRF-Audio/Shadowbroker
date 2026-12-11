@@ -181,6 +181,7 @@ import {
 
 import {
   sortMeshRoots,
+  sortMeshMessages,
   normalizeInfoNetMessage,
   gateDecryptCacheKey,
   dmTransportDisplay,
@@ -437,6 +438,7 @@ export function useMeshChatController({
   const [meshSessionActive, setMeshSessionActive] = useState(false);
   const [publicMeshAddress, setPublicMeshAddress] = useState('');
   const [meshView, setMeshView] = useState<'channel' | 'inbox' | 'settings' | 'message'>('channel');
+  const [showMeshPackets, setShowMeshPackets] = useState(true);
   const [meshDirectTarget, setMeshDirectTarget] = useState('');
   const [meshAddressDraft, setMeshAddressDraft] = useState('');
   const [meshMqttSettings, setMeshMqttSettings] = useState<MeshMqttSettings | null>(null);
@@ -1267,21 +1269,38 @@ export function useMeshChatController({
   const cursorMarkerRef = useRef<HTMLSpanElement>(null);
   const publicMeshPrivacyEnforcedRef = useRef(false);
 
-  useEffect(() => {
-    const el = messagesEndRef.current;
-    if (!el) return;
-    // Find the nearest scrollable ancestor (overflow-y: auto/scroll) and scroll
-    // only that container — NOT the outer HUD panel which causes the whole UI to jump.
-    let container = el.parentElement;
+  const stickToBottomRef = useRef(true);
+
+  const findMessagesScroller = useCallback(() => {
+    let container = messagesEndRef.current?.parentElement ?? null;
     while (container) {
       const overflow = getComputedStyle(container).overflowY;
-      if (overflow === 'auto' || overflow === 'scroll') break;
+      if (overflow === 'auto' || overflow === 'scroll') return container;
       container = container.parentElement;
     }
-    if (container) {
-      container.scrollTop = container.scrollHeight;
-    }
-  }, [infoMessages, meshMessages, dmMessages]);
+    return null;
+  }, []);
+
+  useEffect(() => {
+    const container = findMessagesScroller();
+    if (!container) return;
+    const onScroll = () => {
+      stickToBottomRef.current =
+        container.scrollHeight - container.scrollTop - container.clientHeight < 40;
+    };
+    container.addEventListener('scroll', onScroll);
+    return () => container.removeEventListener('scroll', onScroll);
+  }, [findMessagesScroller, activeTab, meshView]);
+
+  useEffect(() => {
+    stickToBottomRef.current = true;
+  }, [activeTab, meshView]);
+
+  useEffect(() => {
+    if (!stickToBottomRef.current) return;
+    const container = findMessagesScroller();
+    if (container) container.scrollTop = container.scrollHeight;
+  }, [findMessagesScroller, infoMessages, meshMessages, dmMessages, activeTab, meshView]);
 
   useEffect(() => {
     if (expanded) setTimeout(() => inputRef.current?.focus(), 100);
@@ -2091,10 +2110,11 @@ export function useMeshChatController({
           channel: meshChannel,
         });
         if (meshView === 'inbox') params.set('include_direct', '1');
+        if (!showMeshPackets) params.set('include_packets', '0');
         const res = await fetch(`${API_BASE}/api/mesh/messages?${params}`);
         if (res.ok && !cancelled) {
           const data = await res.json();
-          setMeshMessages(Array.isArray(data) ? [...data].reverse() : []);
+          setMeshMessages(Array.isArray(data) ? sortMeshMessages(data) : []);
         }
       } catch {
         /* ignore */
@@ -2106,7 +2126,7 @@ export function useMeshChatController({
       cancelled = true;
       clearInterval(iv);
     };
-  }, [expanded, activeTab, meshRegion, meshChannel, meshView, canUsePublicMeshInput]);
+  }, [expanded, activeTab, meshRegion, meshChannel, meshView, canUsePublicMeshInput, showMeshPackets]);
 
   useEffect(() => {
     if (canUsePublicMeshInput) return;
@@ -2699,7 +2719,6 @@ export function useMeshChatController({
                 : 'Quick fix: create a public mesh identity below, then retry your send.',
             });
             setTimeout(() => setSendError(''), 4000);
-            setBusy(false);
             return;
           }
           if (!meshSessionActive) {
@@ -2716,7 +2735,6 @@ export function useMeshChatController({
             });
             setMeshView('settings');
             setTimeout(() => setSendError(''), 4000);
-            setBusy(false);
             return;
           }
           const meshDestination = meshDirectTarget.trim() || 'broadcast';
@@ -2734,7 +2752,6 @@ export function useMeshChatController({
             setLastSendTime(0);
             setSendError(`invalid payload: ${v.reason}`);
             setTimeout(() => setSendError(''), 4000);
-            setBusy(false);
             return;
           }
           const sendRes = await fetch(`${API_BASE}/api/mesh/meshtastic/send`, {
@@ -2789,10 +2806,11 @@ export function useMeshChatController({
           channel: meshChannel,
         });
         if (directTarget) params.set('include_direct', '1');
+        if (!showMeshPackets) params.set('include_packets', '0');
         const mRes = await fetch(`${API_BASE}/api/mesh/messages?${params}`);
         if (mRes.ok) {
           const data = await mRes.json();
-          setMeshMessages(Array.isArray(data) ? [...data].reverse() : []);
+          setMeshMessages(Array.isArray(data) ? sortMeshMessages(data) : []);
         }
         } else if (activeTab === 'dms' && selectedContact && dmView === 'chat') {
           if (anonymousDmBlocked) {
@@ -2800,7 +2818,6 @@ export function useMeshChatController({
             setLastSendTime(0);
             setSendError('hidden transport required for anonymous dm');
             setTimeout(() => setSendError(''), 4000);
-            setBusy(false);
             return;
           }
           const contactInfo = contacts[selectedContact];
@@ -2810,7 +2827,6 @@ export function useMeshChatController({
             setShowSas(true);
             setSendError('remote prekey changed — verify before sending');
             setTimeout(() => setSendError(''), 5000);
-            setBusy(false);
             return;
           }
           if (contactInfo?.verify_mismatch) {
@@ -2819,7 +2835,6 @@ export function useMeshChatController({
             setShowSas(true);
             setSendError('contact key mismatch — verify before sending');
             setTimeout(() => setSendError(''), 5000);
-            setBusy(false);
             return;
           }
           if (contactInfo?.dhPubKey) {
@@ -2871,7 +2886,6 @@ export function useMeshChatController({
               }
               setSendError(detail || 'secure dm send failed');
               setTimeout(() => setSendError(''), 4000);
-              setBusy(false);
               return;
             }
           }
@@ -2897,8 +2911,9 @@ export function useMeshChatController({
         setSendError(nativeDetail || detail || 'send failed');
       }
       setTimeout(() => setSendError(''), 4000);
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   };
 
   const sendDecoy = useCallback(async () => {
@@ -4730,6 +4745,8 @@ export function useMeshChatController({
     activeChannels,
     filteredMeshMessages,
     meshInboxMessages,
+    showMeshPackets,
+    setShowMeshPackets,
     // Dead Drop / DM
     contacts,
     contactList,

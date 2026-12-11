@@ -52,8 +52,9 @@ import {
 } from '@/mesh/requestSenderRecovery';
 import { useMeshChatController } from './useMeshChatController';
 import { RepBadge } from './RepBadge';
-import { timeAgo } from './utils';
-import { MSG_COLORS } from './types';
+import { MeshDirectTargetChip } from './MeshDirectTargetChip';
+import { MeshMessageText } from './MeshMessageText';
+import { meshAbsoluteTime, meshMessageKeys, meshSenderColor, timeAgo } from './utils';
 import type { MeshChatProps, Tab } from './types';
 
 function describeGateCompatConsentPrompt(action: string): string {
@@ -228,6 +229,8 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
     activeChannels,
     filteredMeshMessages,
     meshInboxMessages,
+    showMeshPackets,
+    setShowMeshPackets,
     // Dead Drop / DM
     contacts,
     contactList,
@@ -340,6 +343,8 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
     recentPrivateFallbackReason,
     onSettingsClick,
   } = ctrl;
+  const channelMessageKeys = meshMessageKeys(filteredMeshMessages);
+  const inboxMessageKeys = meshMessageKeys(meshInboxMessages);
 
   useEffect(() => {
     if (activeTab !== 'dms') {
@@ -811,6 +816,18 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                         MESSAGE
                       </button>
                     </div>
+                    <button
+                      onClick={() => setShowMeshPackets((prev) => !prev)}
+                      aria-pressed={showMeshPackets}
+                      title={showMeshPackets ? 'Hide non-text packets' : 'Show non-text packets'}
+                      className={`ml-auto px-2 py-0.5 text-[11px] font-mono tracking-wider border transition-colors ${
+                        showMeshPackets
+                          ? 'border-slate-500/40 text-slate-300 bg-slate-900/30'
+                          : 'border-[var(--border-primary)]/40 text-[var(--text-muted)] hover:text-slate-300'
+                      }`}
+                    >
+                      PACKETS
+                    </button>
                   </div>
                   <div className="flex-1 overflow-y-auto styled-scrollbar sb-scroll-fade px-3 py-1.5 border-l-2 border-cyan-800/25">
                     {meshView === 'message' && (
@@ -1029,7 +1046,7 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                           </div>
                         )}
                         {meshInboxMessages.map((m, i) => (
-                          <div key={`${m.timestamp}-${i}`} className="py-0.5 leading-[1.65]">
+                          <div key={inboxMessageKeys[i]} className="py-0.5 leading-[1.65]">
                             <div className="flex items-start gap-1.5 text-[12px] font-mono">
                               <button
                                 onClick={(e) => handleSenderClick(m.from, e, 'meshtastic')}
@@ -1041,11 +1058,15 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                                 <div className="text-[10px] text-amber-200/70 mb-0.5">
                                   TO {activePublicMeshAddress.toUpperCase()}
                                 </div>
-                                <div className="break-words whitespace-pre-wrap text-amber-100/90">
-                                  {m.text}
-                                </div>
+                                <MeshMessageText
+                                  text={m.text}
+                                  className="block text-amber-100/90"
+                                />
                               </div>
-                              <span className="text-[var(--text-muted)] shrink-0 text-[11px]">
+                              <span
+                                className="text-[var(--text-muted)] shrink-0 text-[11px]"
+                                title={meshAbsoluteTime(m.timestamp)}
+                              >
                                 {timeAgo(m.timestamp)}
                               </span>
                             </div>
@@ -1055,7 +1076,10 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                     )}
                     {meshView === 'channel' &&
                       filteredMeshMessages.map((m, i) => (
-                        <div key={`${m.timestamp}-${i}`} className="py-0.5 leading-[1.65]">
+                        <div
+                          key={channelMessageKeys[i]}
+                          className={`py-0.5 leading-[1.65] ${m.kind && m.kind !== 'text' ? 'opacity-50 italic' : ''}`}
+                        >
                           <div className="flex gap-1.5 text-[12px] font-mono">
                             <button
                               onClick={(e) => handleSenderClick(m.from, e, 'meshtastic')}
@@ -1063,12 +1087,14 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                             >
                               {displayPublicMeshSender(m.from)}
                             </button>
+                            <MeshMessageText
+                              text={m.text}
+                              className={meshSenderColor(m.from)}
+                            />
                             <span
-                              className={`${MSG_COLORS[i % MSG_COLORS.length]} break-words whitespace-pre-wrap flex-1`}
+                              className="text-[var(--text-muted)] shrink-0 text-[11px]"
+                              title={meshAbsoluteTime(m.timestamp)}
                             >
-                              {m.text}
-                            </span>
-                            <span className="text-[var(--text-muted)] shrink-0 text-[11px]">
                               {timeAgo(m.timestamp)}
                             </span>
                           </div>
@@ -1134,7 +1160,7 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                   {meshQuickStatus?.text || meshActivationText}
                 </div>
               )}
-              <div className="flex items-center gap-2 px-3 pb-2 pt-1">
+              <div className="flex flex-wrap items-center gap-2 px-3 pb-2 pt-1">
                 {activeTab === 'meshtastic' && !canUsePublicMeshInput ? (
                   <button
                     onClick={handleMeshActivationAction}
@@ -1149,26 +1175,21 @@ const MeshChat = React.memo(function MeshChat(props: MeshChatProps) {
                       {meshActivationSideLabel}
                     </span>
                   </button>
-                ) : activeTab === 'meshtastic' && meshDirectTarget ? (
-                  <button
-                    onClick={() => {
-                      setMeshDirectTarget('');
-                      setMeshAddressDraft('');
-                    }}
-                    className="w-full flex items-center justify-between gap-2 px-3 py-2 border border-amber-700/40 bg-amber-950/10 text-amber-200 hover:bg-amber-950/20 hover:border-amber-500/50 transition-colors"
-                  >
-                    <span className="inline-flex items-center gap-2 text-sm font-mono tracking-[0.2em]">
-                      <Send size={11} />
-                      DIRECT TO {meshDirectTarget.toUpperCase()}
-                    </span>
-                    <span className="text-[12px] font-mono text-amber-200/70">RETURN TO CHANNEL</span>
-                  </button>
                 ) : (
                   <>
+                    {activeTab === 'meshtastic' && meshDirectTarget && (
+                      <MeshDirectTargetChip
+                        target={meshDirectTarget}
+                        onClear={() => {
+                          setMeshDirectTarget('');
+                          setMeshAddressDraft('');
+                        }}
+                      />
+                    )}
                     <span className="text-[11px] text-cyan-400 select-none shrink-0 font-mono" style={{ textShadow: '0 0 6px rgba(34,211,238,0.4)' }}>
                       &gt;
                     </span>
-                    <div className="relative flex-1">
+                    <div className="relative flex-1 min-w-[12rem]">
                       <div
                         ref={cursorMirrorRef}
                         aria-hidden="true"
