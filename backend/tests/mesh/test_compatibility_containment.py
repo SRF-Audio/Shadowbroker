@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import asyncio
 import time
 
@@ -27,7 +28,7 @@ def _request(path: str):
 def _json_request(path: str, payload: dict):
     from starlette.requests import Request
 
-    body = main.orjson.dumps(payload)
+    body = json.dumps(payload).encode()
 
     async def receive():
         return {"type": "http.request", "body": body, "more_body": False}
