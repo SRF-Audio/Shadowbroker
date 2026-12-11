@@ -210,6 +210,7 @@ import { sanitizeSubmarineCables } from '@/lib/submarineCables';
 import { CctvFullscreenModal } from '@/components/MaplibreViewer/CctvFullscreenModal';
 import { SatellitePopup } from '@/components/MaplibreViewer/popups/SatellitePopup';
 import { ShipPopup } from '@/components/MaplibreViewer/popups/ShipPopup';
+import { PskSpotPopup } from '@/components/MaplibreViewer/popups/PskSpotPopup';
 import { SigintPopup } from '@/components/MaplibreViewer/popups/SigintPopup';
 import { CorrelationPopup } from '@/components/MaplibreViewer/popups/CorrelationPopup';
 import { WastewaterPopup } from '@/components/MaplibreViewer/popups/WastewaterPopup';
@@ -1842,6 +1843,7 @@ const MaplibreViewer = ({
     gdeltGeoJSON && 'gdelt-layer',
     liveuaGeoJSON && 'liveuamap-layer',
     frontlineGeoJSON && 'ukraine-frontline-layer',
+    earthquakesGeoJSON && 'eq-clusters-layer',
     earthquakesGeoJSON && 'earthquakes-layer',
     satellitesGeoJSON && 'satellites-layer',
     cctvGeoJSON && 'cctv-clusters',
@@ -1857,13 +1859,16 @@ const MaplibreViewer = ({
     scannerGeoJSON && 'scanner-clusters',
     scannerGeoJSON && 'scanner-layer',
     internetOutagesGeoJSON && 'internet-outages-layer',
+    dataCentersGeoJSON && 'datacenters-clusters',
     dataCentersGeoJSON && 'datacenters-layer',
+    powerPlantsGeoJSON && 'power-plants-clusters',
     powerPlantsGeoJSON && 'power-plants-layer',
     viirsChangeNodesGeoJSON && 'viirs-change-nodes-layer',
     shodanGeoJSON && 'shodan-clusters',
     shodanGeoJSON && 'shodan-cluster-count',
     shodanGeoJSON && 'shodan-layer',
     militaryBasesGeoJSON && 'military-bases-layer',
+    firmsGeoJSON && 'firms-clusters',
     firmsGeoJSON && 'firms-viirs-layer',
     meshtasticGeoJSON && 'meshtastic-clusters',
     meshtasticGeoJSON && 'meshtastic-cluster-count',
@@ -1874,6 +1879,7 @@ const MaplibreViewer = ({
     ukraineAlertsGeoJSON && 'ukraine-alerts-fill',
     weatherAlertsGeoJSON && 'weather-alerts-fill',
     weatherAlertLabelsGeoJSON && 'weather-alert-icons',
+    airQualityGeoJSON && 'air-quality-clusters',
     airQualityGeoJSON && 'air-quality-layer',
     volcanoesGeoJSON && 'volcanoes-layer',
     fishingGeoJSON && 'fishing-clusters',
@@ -1887,6 +1893,7 @@ const MaplibreViewer = ({
     wastewaterGeoJSON && 'wastewater-clusters',
     wastewaterGeoJSON && 'wastewater-dot',
     wastewaterGeoJSON && 'wastewater-layer',
+    crowdthreatGeoJSON && 'crowdthreat-clusters',
     crowdthreatGeoJSON && 'crowdthreat-layer',
     malwareGeoJSON && 'malware-clusters',
     malwareGeoJSON && 'malware-layer',
@@ -5791,6 +5798,22 @@ const MaplibreViewer = ({
               </Popup>
             );
           })()}
+
+        {selectedEntity?.type === 'psk_spot' && selectedEntity.extra && (
+          <PskSpotPopup
+            spot={{
+              sender: String(selectedEntity.extra.sender ?? ''),
+              receiver: String(selectedEntity.extra.receiver ?? ''),
+              frequency: Number(selectedEntity.extra.frequency),
+              mode: String(selectedEntity.extra.mode ?? ''),
+              snr: Number(selectedEntity.extra.snr),
+              time: String(selectedEntity.extra.time ?? ''),
+              lat: Number(selectedEntity.extra.lat),
+              lon: Number(selectedEntity.extra.lon),
+            }}
+            onClose={() => onEntityClick?.(null)}
+          />
+        )}
 
         {/* Power Plant click popup */}
         {selectedEntity?.type === 'power_plant' && (() => {

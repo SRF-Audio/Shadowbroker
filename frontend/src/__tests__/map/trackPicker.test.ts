@@ -105,3 +105,18 @@ describe('isBlankMapClick', () => {
     expect(isBlankMapClick([{}])).toBe(false);
   });
 });
+
+describe('cluster layers', () => {
+  it('gives every cluster circle a radius larger than the default', () => {
+    for (const id of [
+      'eq-clusters-layer',
+      'datacenters-clusters',
+      'power-plants-clusters',
+      'firms-clusters',
+      'air-quality-clusters',
+      'crowdthreat-clusters',
+    ]) {
+      expect(hitRadiusFor(id)).toBeGreaterThan(DEFAULT_HIT_RADIUS_PX);
+    }
+  });
+});
