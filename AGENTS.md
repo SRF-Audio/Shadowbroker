@@ -55,6 +55,14 @@ The workflow authenticates with a classic personal access token with only the `p
 - Every fix carries a regression test that is shown failing without the fix and passing with it.
 - Run the changed tests, eslint and prettier before pushing.
 
+## Data lives in the backend
+
+- No data originates in the frontend. Reference tables, name or type mappings, regex lists, thresholds, colors that encode meaning, URLs and other magic values belong in the backend and reach the frontend through the API. The frontend renders what it is given.
+- Classification and normalization (which aircraft type is which, what a code means) happen once, in the backend. Never reimplement them in the browser, and never keep a second copy in both places.
+- A frontend constant is acceptable only when it is purely presentational and carries no domain meaning, such as spacing or animation timing.
+- When a fix would add a table or pattern list to the frontend, do not. Change the backend and the API, then consume the field. If a stopgap is unavoidable, label the PR as a stopgap and file an issue under #66 to remove it.
+- Existing violations are tracked under #66. The example that set this rule is #150: a frontend `/E-?3/` pattern list mapped aircraft type codes to names and photos, and the match was too loose.
+
 ## Fork changes register
 
 - `.github/README.md` lists every change that differs from upstream, each paired with the upstream version and commit it descends from, and a "Merged into upstream" section. The sections between `## Features that differ from ShadowBroker` and `## Roadmap` are generated. Never edit them by hand.
