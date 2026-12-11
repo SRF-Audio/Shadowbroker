@@ -25,7 +25,7 @@ It is a personal project. It is not affiliated with or endorsed by the upstream 
 
 ## Features that differ from ShadowBroker
 
-This variant adds 28 changes, 1 of which are integrated upstream.
+This variant adds 30 changes, 1 of which are integrated upstream.
 
 Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3), the tip of `upstream-main`. The full fork diff is [upstream-main...main](https://github.com/SRF-Audio/ShadowBroker-C2/compare/upstream-main...main).
 
@@ -61,6 +61,8 @@ Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCoba
 | Dim non-selected tracks on selection instead of hiding them | [#81](https://github.com/SRF-Audio/ShadowBroker-C2/pull/81) | [#40](https://github.com/SRF-Audio/ShadowBroker-C2/issues/40) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/98d8ed17bb661c9dd6c9a616714e9be9208087db...ec63dfcbe0ba593cc2500e3b29d5a3ac7da35085) | Fork only |
 | Pick the nearest track within a per-layer hit radius and ring it on hover | [#86](https://github.com/SRF-Audio/ShadowBroker-C2/pull/86) | [#41](https://github.com/SRF-Audio/ShadowBroker-C2/issues/41) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/0cae56ab77af927787f55617a8b7e4e7c16e137e...05aeb171805034dc37685a0ae40c0f345bc5d0b8) | Fork only |
 | Clear eslint warnings outside MeshChat with real types, deps and dead code removal | [#88](https://github.com/SRF-Audio/ShadowBroker-C2/pull/88) | none | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/0cae56ab77af927787f55617a8b7e4e7c16e137e...1f3da1d002027d11197f7c9585d76991237dd064) | Fork only |
+| Replace orjson with msgspec after unfixed orjson advisories | [#96](https://github.com/SRF-Audio/ShadowBroker-C2/pull/96) | [#94](https://github.com/SRF-Audio/ShadowBroker-C2/issues/94) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/252fa8f49e0466ebd5177d1d22ed7b3f015f2dd0...96b29a9a871ba5f3862486379998ef2368dcb546) | Fork only |
+| Open the article link when a news headline has no map coordinates | [#98](https://github.com/SRF-Audio/ShadowBroker-C2/pull/98) | [#97](https://github.com/SRF-Audio/ShadowBroker-C2/issues/97) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...a44d9f3572c20ba5b9e097c5bb6de31c783fa45d) | Fork only |
 
 ### Tooling and architecture
 

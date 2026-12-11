@@ -31,6 +31,8 @@
     {"title": "Clear every eslint warning in MaplibreViewer with real types and dead code removal", "kind": "fix", "pr": 37},
     {"title": "Dim non-selected tracks on selection instead of hiding them", "kind": "fix", "pr": 81, "fork_issues": [40]},
     {"title": "Pick the nearest track within a per-layer hit radius and ring it on hover", "kind": "fix", "pr": 86, "fork_issues": [41]},
-    {"title": "Clear eslint warnings outside MeshChat with real types, deps and dead code removal", "kind": "fix", "pr": 88}
+    {"title": "Clear eslint warnings outside MeshChat with real types, deps and dead code removal", "kind": "fix", "pr": 88},
+    {"title": "Replace orjson with msgspec after unfixed orjson advisories", "kind": "fix", "pr": 96, "fork_issues": [94]},
+    {"title": "Open the article link when a news headline has no map coordinates", "kind": "fix", "pr": 98, "fork_issues": [97]}
   ]
 }
