@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 README = ROOT / ".github" / "README.md"
 MANIFEST = ROOT / "tooling" / "fork-changes" / "changes.json"
 FORK = "https://github.com/SRF-Audio/ShadowBroker-C2"
+FORK_OWNER = "SRF-Audio"
 UPSTREAM = "https://github.com/BigBodyCobain/Shadowbroker"
 UPSTREAM_REF = "origin/upstream-main"
 FORK_REF = "origin/main"
@@ -56,7 +57,7 @@ def upstream_version(sha):
 def resolve_commit(change):
     if "commit" in change:
         return out("rev-parse", change["commit"])
-    pattern = f"^Merge pull request #{change['pr']} from"
+    pattern = f"^Merge pull request #{change['pr']} from {FORK_OWNER}/"
     found = out(
         "log",
         "--first-parent",
@@ -64,6 +65,8 @@ def resolve_commit(change):
         "--format=%H",
         f"--grep={pattern}",
         FORK_REF,
+        "--not",
+        UPSTREAM_REF,
     ).splitlines()
     if len(found) != 1:
         raise SystemExit(
