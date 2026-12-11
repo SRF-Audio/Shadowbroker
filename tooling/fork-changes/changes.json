@@ -41,6 +41,6 @@
     {"title": "Show heading, speed and flight level beside the selected track with a labelled, high-contrast vector and range rings", "kind": "feature", "pr": 132, "fork_issues": [123]},
     {"title": "Keep map popups clear of HUD panels with a callout to the track", "kind": "fix", "pr": 130, "fork_issues": [128]},
     {"title": "Let the Upstream PR workflow add the register entry itself", "kind": "tooling", "pr": 125},
-    {"title": "Clear the four AIIntelPanel lint warnings upstream", "kind": "fix", "pr": 133, "fork_issues": [92]}
+    {"title": "Clear the four AIIntelPanel lint warnings upstream", "kind": "fix", "pr": 133, "fork_issues": [92], "upstream_branch": "fix/ai-intel-panel-lint-upstream", "upstream_pr": 808}
   ]
 }

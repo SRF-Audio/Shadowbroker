@@ -271,11 +271,16 @@ def main():
         action="store_true",
         help="exit non-zero if the README is stale or a merged change is missing from the manifest",
     )
+    parser.add_argument(
+        "--allow-unaccounted",
+        action="store_true",
+        help="regenerate the README even when other merged changes are missing from the manifest",
+    )
     args = parser.parse_args()
     manifest = json.loads(MANIFEST.read_text())
     described = [describe(c) for c in manifest["changes"]]
     missing = unaccounted(described, manifest["ignore"])
-    if missing:
+    if missing and not args.allow_unaccounted:
         print(
             "merged on main but absent from tooling/fork-changes/changes.json:",
             file=sys.stderr,
