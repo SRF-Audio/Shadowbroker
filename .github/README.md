@@ -25,7 +25,7 @@ It is a personal project. It is not affiliated with or endorsed by the upstream 
 
 ## Features that differ from ShadowBroker
 
-This variant adds 34 changes, 1 of which are integrated upstream.
+This variant adds 36 changes, 1 of which are integrated upstream.
 
 Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3), the tip of `upstream-main`. The full fork diff is [upstream-main...main](https://github.com/SRF-Audio/ShadowBroker-C2/compare/upstream-main...main).
 
@@ -37,6 +37,7 @@ Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCoba
 | Near Me is unit-aware, clickable and explicit about what it searched | [#30](https://github.com/SRF-Audio/ShadowBroker-C2/pull/30) | [#9](https://github.com/SRF-Audio/ShadowBroker-C2/issues/9) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/bebcefcc231a4fa550dce51acdb5ecd54a3dfd3d...aece9abe30d0f1f0656a950cd8f488238af08f6b) | Fork only |
 | Drag pins between AI Intel layers and the ungrouped list | [#31](https://github.com/SRF-Audio/ShadowBroker-C2/pull/31) | [#6](https://github.com/SRF-Audio/ShadowBroker-C2/issues/6) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/bebcefcc231a4fa550dce51acdb5ecd54a3dfd3d...3c1dbb8c83767d885a4ae6bc45a883e8a985f3f1) | Fork only |
 | Show non-text Meshtastic packets as labelled rows with a hide toggle | [#35](https://github.com/SRF-Audio/ShadowBroker-C2/pull/35) | [#12](https://github.com/SRF-Audio/ShadowBroker-C2/issues/12) | `0.9.86` at [`e14f6e8`](https://github.com/BigBodyCobain/Shadowbroker/commit/e14f6e83deffab595b04f2a942ad684e08edad7a) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/b0bece9f288ecab8da3b204f362804c441e84eac...8be033f553a1f15f0a269981031022a98e9e1d31) | Fork only |
+| Show heading, speed and flight level beside the selected track with a labelled, high-contrast vector and range rings | [#132](https://github.com/SRF-Audio/ShadowBroker-C2/pull/132) | [#123](https://github.com/SRF-Audio/ShadowBroker-C2/issues/123) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/c3ea394f493aa0a15209682fd303fdcf114bf147...9b3767fc99fc39276f1775b3b9ac7d4fedd2963c) | Fork only |
 
 ### Fixes
 
@@ -66,6 +67,7 @@ Compared against upstream `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCoba
 | Keep map popups clear of HUD panels with a callout back to the track | [#101](https://github.com/SRF-Audio/ShadowBroker-C2/pull/101) | [#100](https://github.com/SRF-Audio/ShadowBroker-C2/issues/100) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/f6a599ac7c9357e23f411fc10539376e3cca4b44...adb13cd6761b9482a62ae4ea842a220753cd1993) | Fork only |
 | Switch selection in one click and clear only on a blank map click | [#99](https://github.com/SRF-Audio/ShadowBroker-C2/pull/99) | [#41](https://github.com/SRF-Audio/ShadowBroker-C2/issues/41) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/64f1b4d046cf8103b682761c321c75a17b1b4529...66d6179457de2a414e7d658fc208dc196ccd92bf) | Fork only |
 | Open the article link when a news headline has no map coordinates (upstream flow) | [#126](https://github.com/SRF-Audio/ShadowBroker-C2/pull/126) | [#124](https://github.com/SRF-Audio/ShadowBroker-C2/issues/124) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...63b570e40c9643d8d94f7666d71d7899565fadac) | Fork only |
+| Keep map popups clear of HUD panels with a callout to the track | [#130](https://github.com/SRF-Audio/ShadowBroker-C2/pull/130) | [#128](https://github.com/SRF-Audio/ShadowBroker-C2/issues/128) | `0.9.86` at [`2a3c13a`](https://github.com/BigBodyCobain/Shadowbroker/commit/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3) | [diff](https://github.com/SRF-Audio/ShadowBroker-C2/compare/2a3c13a80e2a42344c01e83bc6a5a3703fa26ee3...f82fc063aa1e1c0a7fc5e20e8be9c868956b149b) | Fork only |
 
 ### Tooling and architecture
 
