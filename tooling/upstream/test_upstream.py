@@ -200,13 +200,34 @@ class Record(unittest.TestCase):
 
     def test_sets_upstream_fields_on_the_matching_entry(self):
         data = {"ignore": {"prs": [], "commits": []}, "changes": [{"title": "x", "kind": "fix", "pr": 5}]}
-        record.record(data, 5, "fix/x-upstream", 900)
+        record.record(data, 5, "fix/x-upstream", 900, "ignored", 7)
+        self.assertEqual(len(data["changes"]), 1)
         self.assertEqual(data["changes"][0]["upstream_branch"], "fix/x-upstream")
         self.assertEqual(data["changes"][0]["upstream_pr"], 900)
+        self.assertEqual(data["changes"][0]["title"], "x")
 
-    def test_unknown_pr_is_an_error(self):
-        with self.assertRaises(SystemExit):
-            record.find_entry({"changes": []}, 9)
+    def test_adds_an_entry_when_the_fork_pr_has_none(self):
+        data = {"ignore": {"prs": [], "commits": []}, "changes": []}
+        record.record(data, 93, "fix/y-upstream", 901, "Clear lint", 92)
+        self.assertEqual(
+            data["changes"],
+            [
+                {
+                    "title": "Clear lint",
+                    "kind": "fix",
+                    "pr": 93,
+                    "fork_issues": [92],
+                    "upstream_branch": "fix/y-upstream",
+                    "upstream_pr": 901,
+                }
+            ],
+        )
+
+    def test_rewritten_manifest_still_round_trips(self):
+        data = {"ignore": {"prs": [1], "commits": ["a"]}, "changes": []}
+        record.record(data, 2, "fix/z-upstream", 3, "t", None)
+        text = record.render(data)
+        self.assertEqual(record.render(json.loads(text)), text)
 
 
 if __name__ == "__main__":

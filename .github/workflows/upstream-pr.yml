@@ -34,8 +34,6 @@ jobs:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.UPSTREAM_PR_TOKEN }}
-      - name: Confirm the fork PR is in the changes manifest
-        run: python3 -I tooling/upstream/record.py --pr "$FORK_PR" --branch "$BRANCH" --verify
       - name: Build the upstream PR from the fork issue and fork PR
         env:
           GH_TOKEN: ${{ github.token }}
@@ -73,7 +71,8 @@ jobs:
           set -euo pipefail
           branch="bot/register-upstream-pr-${FORK_PR}"
           git switch -c "$branch"
-          python3 -I tooling/upstream/record.py --pr "$FORK_PR" --branch "$BRANCH" --upstream-pr "$UPSTREAM_PR"
+          title="$(jq -r .title pr.json)"
+          python3 -I tooling/upstream/record.py --pr "$FORK_PR" --branch "$BRANCH" --upstream-pr "$UPSTREAM_PR" --title "$title" --fork-issue "$FORK_ISSUE"
           python3 -I tooling/bin/fork-changes
           git add tooling/fork-changes/changes.json .github/README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
