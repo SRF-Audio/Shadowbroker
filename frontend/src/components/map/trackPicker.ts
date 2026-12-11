@@ -18,6 +18,12 @@ export const HIT_RADIUS_PX: Record<string, number> = {
   'tinygs-layer': 18,
   'scanner-layer': 18,
   'scanner-clusters': 22,
+  'eq-clusters-layer': 22,
+  'datacenters-clusters': 22,
+  'power-plants-clusters': 22,
+  'firms-clusters': 22,
+  'air-quality-clusters': 22,
+  'crowdthreat-clusters': 22,
 };
 
 export type PickPoint = { x: number; y: number };
