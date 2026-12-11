@@ -86,6 +86,14 @@ class TestClassifyMilitaryType:
         ("A-50", "recon"),
         ("Tu-214R", "recon"),
         ("IL-20", "recon"),
+        ("E3CF", "recon"),
+        ("E-3B", "recon"),
+        ("E35L", "default"),
+        ("E55P", "default"),
+        ("C510", "default"),
+        ("C525", "default"),
+        ("A109", "default"),
+        ("P180", "default"),
     ])
     def test_classification(self, model: str, expected: str):
         assert _classify_military_type(model) == expected
