@@ -122,7 +122,11 @@ export function buildPredictiveGeoJSON(entity: PredictiveEntity | null): FC {
       },
       {
         type: 'Feature' as const,
-        properties: { type: 'predictive-endpoint' },
+        properties: {
+          type: 'predictive-endpoint',
+          minutes: steps[steps.length - 1] / 60,
+          distance_nm: (speed * steps[steps.length - 1]) / 3600,
+        },
         geometry: { type: 'Point' as const, coordinates: endCoord },
       },
     ],
@@ -494,7 +498,10 @@ export function buildInternetOutagesGeoJSON(outages?: InternetOutage[]): FC {
         const region = o.region_name || o.region_code || '?';
         const country = o.country_name || o.country_code || '';
         const label = `${region}, ${country}`;
-        const detail = `${label}\n${severity}% drop · ${o.datasource || 'IODA'}`;
+        const detail =
+          o.datasource === 'ripe-atlas'
+            ? `${label}\n${o.probe_count ?? 0} probes disconnected · RIPE Atlas`
+            : `${label}\n${severity}% drop · ${o.datasource || 'IODA'}`;
         return {
           type: 'Feature' as const,
           properties: {
@@ -506,6 +513,7 @@ export function buildInternetOutagesGeoJSON(outages?: InternetOutage[]): FC {
             level: o.level,
             severity,
             datasource: o.datasource || '',
+            probe_count: o.probe_count ?? null,
             detail,
           },
           geometry: { type: 'Point' as const, coordinates: [o.lng, o.lat] },

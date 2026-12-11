@@ -2,6 +2,11 @@
 import type * as GeoJSON from 'geojson';
 
 import { API_BASE } from '@/lib/api';
+import SelectedTrackReadout, {
+  SELECTION_OVERLAY_COLOR,
+  type VectorTip,
+} from '@/components/map/SelectedTrackReadout';
+import { buildTrackReadout } from '@/lib/trackReadout';
 import { articleSourceUrl } from '@/lib/newsArticles';
 import { clampZoom, ZOOM_MAX, ZOOM_FALLBACK } from '@/lib/mapZoom';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
@@ -10,12 +15,12 @@ import Map, {
   Layer,
   MapRef,
   ViewState,
-  Popup,
   Marker,
   MapLayerMouseEvent,
   AttributionControl,
 } from 'react-map-gl/maplibre';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { HudAwarePopup as Popup } from '@/components/map/HudAwarePopup';
 import { createPortal } from 'react-dom';
 
 /** One consistent, local-time format for feed timestamps (sources mix GMT / +0000 / ISO). */
@@ -170,6 +175,8 @@ import { makeSatSvg, makeISSSvg, makeTrainSvg } from '@/components/map/icons/Sat
 import { makeUfoSvg, makeUfoClusterSvg, makeWaterDropSvg, makeWaterDropClusterSvg } from '@/components/map/icons/OverlayIcons';
 import { EMPTY_FC } from '@/components/map/mapConstants';
 import { useImperativeSource } from '@/components/map/hooks/useImperativeSource';
+import { selectionOpacity } from '@/components/map/selectionDim';
+import { hitRadiusFor, isBlankMapClick, maxHitRadius, pickNearestFeature } from '@/components/map/trackPicker';
 import { useDynamicMapLayersWorker } from '@/components/map/hooks/useDynamicMapLayersWorker';
 import { useStaticMapLayersWorker } from '@/components/map/hooks/useStaticMapLayersWorker';
 import { applyDynamicLayerInterp } from '@/components/map/applyDynamicLayerInterp';
@@ -208,6 +215,8 @@ import { sanitizeSubmarineCables } from '@/lib/submarineCables';
 import { CctvFullscreenModal } from '@/components/MaplibreViewer/CctvFullscreenModal';
 import { SatellitePopup } from '@/components/MaplibreViewer/popups/SatellitePopup';
 import { ShipPopup } from '@/components/MaplibreViewer/popups/ShipPopup';
+import { PskSpotPopup } from '@/components/MaplibreViewer/popups/PskSpotPopup';
+import { InternetOutagePopup } from '@/components/MaplibreViewer/popups/InternetOutagePopup';
 import { SigintPopup } from '@/components/MaplibreViewer/popups/SigintPopup';
 import { CorrelationPopup } from '@/components/MaplibreViewer/popups/CorrelationPopup';
 import { WastewaterPopup } from '@/components/MaplibreViewer/popups/WastewaterPopup';
@@ -404,6 +413,8 @@ const MaplibreViewer = ({
   activeFilters,
   onEntityClick,
   flyToLocation,
+  pinSelectRequest,
+  pinsVersion,
   selectedEntity,
   onMouseCoords,
   onRightClick,
@@ -492,6 +503,12 @@ const MaplibreViewer = ({
   const [aiIntelRefreshTick, setAiIntelRefreshTick] = useState(0);
   // Currently-open AI Intel pin detail popup (pin id)
   const [openPinDetailId, setOpenPinDetailId] = useState<string | null>(null);
+  useEffect(() => {
+    if (pinSelectRequest) setOpenPinDetailId(pinSelectRequest.id);
+  }, [pinSelectRequest]);
+  useEffect(() => {
+    if (pinsVersion) setAiIntelRefreshTick((t) => t + 1);
+  }, [pinsVersion]);
   const pinLabelInputRef = useRef<HTMLInputElement | null>(null);
 
   // Force focus to the label input whenever the pin dialog opens — the
@@ -1796,6 +1813,31 @@ const MaplibreViewer = ({
     return buildProximityRingsGeoJSON(currentLoc[1], currentLoc[0], [10, 50, 100]);
   }, [selectedEntity, data, getSelectedEntityLiveCoords, interpTick]);
 
+  const trackReadout = useMemo(() => {
+    void interpTick;
+    if (!selectedEntity) return null;
+    const entity = findSelectedEntity(selectedEntity, data);
+    return buildTrackReadout(
+      entity,
+      getSelectedEntityLiveCoords(entity),
+      FLIGHT_SELECTION_TYPES.has(selectedEntity.type),
+    );
+  }, [selectedEntity, data, getSelectedEntityLiveCoords, interpTick]);
+
+  const vectorTip = useMemo((): VectorTip | null => {
+    const endpoint = predictiveGeoJSON?.features.find(
+      (f) => f.properties?.type === 'predictive-endpoint',
+    );
+    if (!endpoint || endpoint.geometry.type !== 'Point') return null;
+    const [lng, lat] = endpoint.geometry.coordinates;
+    return {
+      lng,
+      lat,
+      distanceNm: Number(endpoint.properties?.distance_nm),
+      minutes: Number(endpoint.properties?.minutes),
+    };
+  }, [predictiveGeoJSON]);
+
   const news = data?.news;
   const spreadAlerts = useMemo(() => {
     if (!news) return [];
@@ -1832,6 +1874,7 @@ const MaplibreViewer = ({
     gdeltGeoJSON && 'gdelt-layer',
     liveuaGeoJSON && 'liveuamap-layer',
     frontlineGeoJSON && 'ukraine-frontline-layer',
+    earthquakesGeoJSON && 'eq-clusters-layer',
     earthquakesGeoJSON && 'earthquakes-layer',
     satellitesGeoJSON && 'satellites-layer',
     cctvGeoJSON && 'cctv-clusters',
@@ -1847,13 +1890,16 @@ const MaplibreViewer = ({
     scannerGeoJSON && 'scanner-clusters',
     scannerGeoJSON && 'scanner-layer',
     internetOutagesGeoJSON && 'internet-outages-layer',
+    dataCentersGeoJSON && 'datacenters-clusters',
     dataCentersGeoJSON && 'datacenters-layer',
+    powerPlantsGeoJSON && 'power-plants-clusters',
     powerPlantsGeoJSON && 'power-plants-layer',
     viirsChangeNodesGeoJSON && 'viirs-change-nodes-layer',
     shodanGeoJSON && 'shodan-clusters',
     shodanGeoJSON && 'shodan-cluster-count',
     shodanGeoJSON && 'shodan-layer',
     militaryBasesGeoJSON && 'military-bases-layer',
+    firmsGeoJSON && 'firms-clusters',
     firmsGeoJSON && 'firms-viirs-layer',
     meshtasticGeoJSON && 'meshtastic-clusters',
     meshtasticGeoJSON && 'meshtastic-cluster-count',
@@ -1864,6 +1910,7 @@ const MaplibreViewer = ({
     ukraineAlertsGeoJSON && 'ukraine-alerts-fill',
     weatherAlertsGeoJSON && 'weather-alerts-fill',
     weatherAlertLabelsGeoJSON && 'weather-alert-icons',
+    airQualityGeoJSON && 'air-quality-clusters',
     airQualityGeoJSON && 'air-quality-layer',
     volcanoesGeoJSON && 'volcanoes-layer',
     fishingGeoJSON && 'fishing-clusters',
@@ -1877,6 +1924,7 @@ const MaplibreViewer = ({
     wastewaterGeoJSON && 'wastewater-clusters',
     wastewaterGeoJSON && 'wastewater-dot',
     wastewaterGeoJSON && 'wastewater-layer',
+    crowdthreatGeoJSON && 'crowdthreat-clusters',
     crowdthreatGeoJSON && 'crowdthreat-layer',
     malwareGeoJSON && 'malware-clusters',
     malwareGeoJSON && 'malware-layer',
@@ -1998,26 +2046,66 @@ const MaplibreViewer = ({
   useImperativeSource(mapForHook, 'predictive-path', predictiveGeoJSON, 40);
   useImperativeSource(mapForHook, 'proximity-rings', proximityRingsGeoJSON, 60);
 
+  const interactiveLayerIdsRef = useRef<string[]>([]);
+  useEffect(() => {
+    interactiveLayerIdsRef.current = activeInteractiveLayerIds;
+  });
+  const [hoverCursor, setHoverCursor] = useState<string | undefined>(undefined);
+  const hoverFrameRef = useRef<number | null>(null);
+
+  const pickTrackAt = useCallback((point: { x: number; y: number }) => {
+    const map = mapRef.current?.getMap();
+    if (!map) return null;
+    const layers = interactiveLayerIdsRef.current.filter((id) => map.getLayer(id));
+    if (layers.length === 0) return null;
+    const radius = maxHitRadius(layers);
+    const features = map.queryRenderedFeatures(
+      [
+        [point.x - radius, point.y - radius],
+        [point.x + radius, point.y + radius],
+      ],
+      { layers },
+    );
+    return pickNearestFeature(features, point, (lngLat) => map.project(lngLat))?.feature ?? null;
+  }, []);
+
+  const setHoverRing = useCallback((feature: ReturnType<typeof pickTrackAt>) => {
+    const source = mapRef.current?.getMap().getSource('hover-ring') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (!source) return;
+    if (!feature || feature.geometry.type !== 'Point') {
+      source.setData(EMPTY_FC);
+      return;
+    }
+    source.setData({
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: { r: hitRadiusFor(feature.layer?.id) * 0.75 },
+          geometry: feature.geometry,
+        },
+      ],
+    });
+  }, []);
+
   const handleMouseMove = useCallback(
     (evt: MapLayerMouseEvent) => {
       if (onMouseCoords) onMouseCoords({ lat: evt.lngLat.lat, lng: evt.lngLat.lng });
+      if (hoverFrameRef.current !== null) cancelAnimationFrame(hoverFrameRef.current);
+      const point = evt.point;
+      hoverFrameRef.current = requestAnimationFrame(() => {
+        hoverFrameRef.current = null;
+        const picked = pickTrackAt(point);
+        setHoverRing(picked);
+        setHoverCursor(picked ? 'pointer' : undefined);
+      });
     },
-    [onMouseCoords],
+    [onMouseCoords, pickTrackAt, setHoverRing],
   );
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const opacityFilter: any = selectedEntity
-    ? [
-      'case',
-      [
-        'all',
-        ['==', ['get', 'type'], selectedEntity.type],
-        ['==', ['get', 'id'], selectedEntity.id],
-      ],
-      1.0,
-      0.0,
-    ]
-    : 1.0;
+  const opacityFilter = selectionOpacity(selectedEntity);
 
   return (
     <div
@@ -2053,6 +2141,7 @@ const MaplibreViewer = ({
           updateBounds();
         }}
         onMouseMove={handleMouseMove}
+        cursor={hoverCursor}
         onContextMenu={(evt) => {
           evt.preventDefault();
           onRightClick?.({ lat: evt.lngLat.lat, lng: evt.lngLat.lng });
@@ -2095,8 +2184,12 @@ const MaplibreViewer = ({
             return;
           }
           // AI Intel pin click → open detail popup (takes precedence over entity selection)
-          if (e.features && e.features.length > 0) {
-            const aiPin = e.features.find(
+          const picked = pickTrackAt(e.point);
+          const hitFeatures = picked
+            ? [picked, ...(e.features ?? []).filter((f) => f !== picked)]
+            : e.features;
+          if (hitFeatures && hitFeatures.length > 0) {
+            const aiPin = hitFeatures.find(
               (f) => f.layer?.id === 'ai-intel-pin-layer' && !(f.properties as Record<string, unknown> | null)?.cluster,
             );
             if (aiPin && aiPin.properties?.id) {
@@ -2104,17 +2197,15 @@ const MaplibreViewer = ({
               return;
             }
           }
-          if (selectedEntity) {
-            onEntityClick?.(null);
-          } else if (e.features && e.features.length > 0) {
+          if (!isBlankMapClick(hitFeatures) && hitFeatures) {
             // SAR AOI fill spans large polygons (often hundreds of km wide)
             // and renders above entity layers. If an entity (flight, ship,
             // SDR receiver, etc.) is also under the cursor, prefer it — the
             // AOI should only win when the user clicks empty space inside it.
-            const nonAoiFeature = e.features.find(
+            const nonAoiFeature = hitFeatures.find(
               (f) => f.layer?.id !== 'sar-aois-fill',
             );
-            const feature = nonAoiFeature ?? e.features[0];
+            const feature = nonAoiFeature ?? hitFeatures[0];
             const props = feature.properties || {};
 
             // If the clicked feature is a cluster, zoom into it instead of selecting an entity
@@ -2158,6 +2249,19 @@ const MaplibreViewer = ({
             aircraft, ships, clusters or any other data layer that mounts later. */}
         <Source id="sb-imagery-anchor" type="geojson" data={EMPTY_FC}>
           <Layer id="sb-imagery-anchor" type="circle" paint={{ 'circle-radius': 0, 'circle-opacity': 0 }} />
+        </Source>
+        <Source id="hover-ring" type="geojson" data={EMPTY_FC}>
+          <Layer
+            id="hover-ring-layer"
+            type="circle"
+            paint={{
+              'circle-radius': ['get', 'r'],
+              'circle-color': 'rgba(0, 0, 0, 0)',
+              'circle-stroke-width': 2,
+              'circle-stroke-color': '#45d8ff',
+              'circle-stroke-opacity': 0.9,
+            }}
+          />
         </Source>
         {/* Esri World Imagery — high-res static satellite (zoom 0-18+) */}
         {activeLayers.highres_satellite && (
@@ -4555,10 +4659,10 @@ const MaplibreViewer = ({
             type="line"
             filter={['==', ['get', 'type'], 'predictive-line']}
             paint={{
-              'line-color': '#22d3ee',
-              'line-width': 1.5,
-              'line-opacity': 0.4,
-              'line-dasharray': [4, 4],
+              'line-color': SELECTION_OVERLAY_COLOR,
+              'line-width': 2.5,
+              'line-opacity': 0.9,
+              'line-dasharray': [3, 2],
             }}
           />
           <Layer
@@ -4566,11 +4670,11 @@ const MaplibreViewer = ({
             type="circle"
             filter={['==', ['get', 'type'], 'predictive-endpoint']}
             paint={{
-              'circle-radius': 4,
+              'circle-radius': 5,
               'circle-color': 'transparent',
-              'circle-stroke-width': 1.5,
-              'circle-stroke-color': '#22d3ee',
-              'circle-stroke-opacity': 0.4,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': SELECTION_OVERLAY_COLOR,
+              'circle-stroke-opacity': 0.9,
               'circle-opacity': 0,
             }}
           />
@@ -4582,8 +4686,9 @@ const MaplibreViewer = ({
             id="proximity-rings-layer"
             type="line"
             paint={{
-              'line-color': 'rgba(34, 211, 238, 0.15)',
-              'line-width': 1,
+              'line-color': SELECTION_OVERLAY_COLOR,
+              'line-width': 1.5,
+              'line-opacity': 0.55,
               'line-dasharray': [6, 4],
             }}
           />
@@ -4598,12 +4703,15 @@ const MaplibreViewer = ({
               'text-offset': [0, -0.8],
             }}
             paint={{
-              'text-color': 'rgba(34, 211, 238, 0.35)',
+              'text-color': SELECTION_OVERLAY_COLOR,
+              'text-opacity': 0.85,
               'text-halo-color': '#000',
-              'text-halo-width': 1,
+              'text-halo-width': 1.5,
             }}
           />
         </Source>
+
+        <SelectedTrackReadout readout={trackReadout} tip={vectorTip} />
 
         {/* GDELT & LiveUA — ground-level incidents, rendered below flights */}
         <Source id="gdelt" type="geojson" data={EMPTY_FC}>
@@ -4777,7 +4885,7 @@ const MaplibreViewer = ({
               'circle-color': 'transparent',
               'circle-stroke-width': 2,
               'circle-stroke-color': '#ffdd00',
-              'circle-stroke-opacity': 0.8,
+              'circle-stroke-opacity': opacityFilter,
               'circle-opacity': 0,
             }}
           />
@@ -4789,6 +4897,7 @@ const MaplibreViewer = ({
               'icon-size': ['interpolate', ['linear'], ['zoom'], 0, 0.4, 3, 0.5, 6, 0.7, 10, 1.0],
               'icon-allow-overlap': true,
             }}
+                     paint={{ 'icon-opacity': opacityFilter }}
           />
         </Source>
 
@@ -4802,6 +4911,7 @@ const MaplibreViewer = ({
               'icon-size': ['interpolate', ['linear'], ['zoom'], 0, 0.3, 4, 0.5, 8, 0.8, 12, 1.0],
               'icon-allow-overlap': true,
             }}
+                     paint={{ 'icon-opacity': opacityFilter }}
           />
         </Source>
 
@@ -5723,6 +5833,31 @@ const MaplibreViewer = ({
               </Popup>
             );
           })()}
+
+        {selectedEntity?.type === 'internet_outage' &&
+          (() => {
+            const outage = data?.internet_outages?.find(
+              (o) => (o.region_code || o.region_name) === String(selectedEntity.id),
+            );
+            if (!outage) return null;
+            return <InternetOutagePopup outage={outage} onClose={() => onEntityClick?.(null)} />;
+          })()}
+
+        {selectedEntity?.type === 'psk_spot' && selectedEntity.extra && (
+          <PskSpotPopup
+            spot={{
+              sender: String(selectedEntity.extra.sender ?? ''),
+              receiver: String(selectedEntity.extra.receiver ?? ''),
+              frequency: Number(selectedEntity.extra.frequency),
+              mode: String(selectedEntity.extra.mode ?? ''),
+              snr: Number(selectedEntity.extra.snr),
+              time: String(selectedEntity.extra.time ?? ''),
+              lat: Number(selectedEntity.extra.lat),
+              lon: Number(selectedEntity.extra.lon),
+            }}
+            onClose={() => onEntityClick?.(null)}
+          />
+        )}
 
         {/* Power Plant click popup */}
         {selectedEntity?.type === 'power_plant' && (() => {
@@ -6691,6 +6826,7 @@ const MaplibreViewer = ({
         {openPinDetailId && (
           <AIIntelPinDetail
             pinId={openPinDetailId}
+            refreshToken={pinsVersion}
             onClose={() => setOpenPinDetailId(null)}
             onDeleted={() => {
               setOpenPinDetailId(null);

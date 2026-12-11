@@ -39,7 +39,7 @@ transports.
 """
 
 import json
-import orjson
+import msgspec
 import os
 import time
 import hmac
@@ -71,6 +71,8 @@ from services.mesh.mesh_schema import (
     validate_protocol_fields,
     validate_public_ledger_payload,
 )
+
+_CHAIN_ENCODER = msgspec.json.Encoder(enc_hook=str)
 
 logger = logging.getLogger("services.mesh_hashchain")
 _PRIVACY_LOGS = os.environ.get("MESH_PRIVACY_LOGS", "").strip().lower() in ("1", "true", "yes")
@@ -1919,7 +1921,7 @@ class Infonet:
         been durably written. A crash before _flush() succeeds leaves
         the WAL in place so _replay_wal() can recover on next boot.
 
-        P8: compact orjson (no indent=2) — flush cost scales with chain size.
+        P8: compact msgspec (no indent=2) — flush cost scales with chain size.
         """
         if not self._dirty:
             return
@@ -1934,7 +1936,7 @@ class Infonet:
                 "cold_segments": list(getattr(self, "_cold_segments", []) or []),
                 "events": self.events,
             }
-            _atomic_write_bytes(CHAIN_FILE, orjson.dumps(data, option=orjson.OPT_NON_STR_KEYS))
+            _atomic_write_bytes(CHAIN_FILE, _CHAIN_ENCODER.encode(data))
             self._dirty = False
             # Chain file is now durable — safe to retire the WAL entry.
             self._clear_wal()
@@ -1954,7 +1956,7 @@ class Infonet:
                 "cold_segments": list(getattr(self, "_cold_segments", []) or []),
                 "events": self.events,
             }
-            _atomic_write_bytes(CHAIN_FILE, orjson.dumps(data, option=orjson.OPT_NON_STR_KEYS))
+            _atomic_write_bytes(CHAIN_FILE, _CHAIN_ENCODER.encode(data))
         except Exception as e:
             logger.error(f"Failed to materialize Infonet: {e}")
             raise
@@ -1975,7 +1977,7 @@ class Infonet:
         seg_no = len(self._cold_segments)
         filename = f"cold_{seg_no:08d}.orjson"
         path = CHAIN_COLD_DIR / filename
-        _atomic_write_bytes(path, orjson.dumps(cold, option=orjson.OPT_NON_STR_KEYS))
+        _atomic_write_bytes(path, _CHAIN_ENCODER.encode(cold))
         self._cold_segments.append(
             {
                 "filename": filename,

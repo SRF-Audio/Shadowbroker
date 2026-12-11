@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import ReactDOM from 'react-dom';
+import Image from 'next/image';
 import { getBackendEndpoint } from '@/lib/backendEndpoint';
 import { motion, AnimatePresence } from '@/lib/motion';
 import {
@@ -28,7 +29,9 @@ import {
   Rss,
 } from 'lucide-react';
 import { API_BASE } from '@/lib/api';
-import type { AIIntelPin, AIIntelLayer, SatelliteScene } from '@/types/aiIntel';
+import { PIN_FOCUS_ZOOM } from '@/lib/mapZoom';
+import { NEAR_ME_RADII, milesToUnit, unitToMiles, useDistanceUnit } from '@/lib/distanceUnit';
+import type { AIIntelPin, AIIntelLayer, NewsNearResult, SatelliteScene } from '@/types/aiIntel';
 import { useTranslation } from '@/i18n';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import {
@@ -37,11 +40,14 @@ import {
   deleteLayer as apiDeleteLayer,
   refreshLayerFeed as apiRefreshLayerFeed,
   fetchSatelliteImages,
+  updateAIIntelPin,
 } from '@/lib/aiIntelClient';
 
 interface AIIntelPanelProps {
   embedded?: boolean;
-  onFlyTo?: (lat: number, lng: number) => void;
+  onFlyTo?: (lat: number, lng: number, zoom?: number) => void;
+  onSelectPin?: (pinId: string) => void;
+  onPinsChanged?: () => void;
   isMinimized?: boolean;
   onMinimizedChange?: (minimized: boolean) => void;
   pinPlacementMode?: boolean;
@@ -1181,6 +1187,8 @@ function ConnectModalBody({ apiEndpoint, handleCopy, copied }: ConnectModalBodyP
 
 export default function AIIntelPanel({
   onFlyTo,
+  onSelectPin,
+  onPinsChanged,
   isMinimized: isMinimizedProp,
   onMinimizedChange,
   pinPlacementMode,
@@ -1214,10 +1222,15 @@ export default function AIIntelPanel({
   const [newLayerName, setNewLayerName] = useState('');
   const [newLayerFeedUrl, setNewLayerFeedUrl] = useState('');
   const [showNewLayer, setShowNewLayer] = useState(false);
+  const [dragPinId, setDragPinId] = useState<string | null>(null);
+  const [dropTarget, setDropTarget] = useState<string | null>(null);
 
   // Near Me
-  const [nearMeRadius, setNearMeRadius] = useState(100);
-  const [nearMeResults, setNearMeResults] = useState<any>(null);
+  const [nearMeRadiusIndex, setNearMeRadiusIndex] = useState(1);
+  const [distanceUnit] = useDistanceUnit();
+  const nearMeRadius = NEAR_ME_RADII[distanceUnit][nearMeRadiusIndex];
+  const [nearMeExpanded, setNearMeExpanded] = useState<number | null>(null);
+  const [nearMeResults, setNearMeResults] = useState<NewsNearResult | null>(null);
 
   // Satellite imagery search
   const [satLat, setSatLat] = useState('');
@@ -1338,6 +1351,52 @@ export default function AIIntelPanel({
   };
 
   // ── Pin actions ─────────────────────────────────────────────────
+  const movePin = async (pinId: string, layerId: string) => {
+    const before = pins;
+    const target = before.find((p) => p.id === pinId);
+    if (!target || target.layer_id === layerId) return;
+    setPins((current) => current.map((p) => (p.id === pinId ? { ...p, layer_id: layerId } : p)));
+    try {
+      const res = await updateAIIntelPin(pinId, { layer_id: layerId });
+      if (!res.ok) throw new Error('move failed');
+      await refreshData();
+      onPinsChanged?.();
+    } catch (err) {
+      setPins(before);
+      setError(err instanceof Error ? err.message : 'Could not move pin');
+    }
+  };
+
+  const layerDropProps = (layerId: string, allowed: boolean) => ({
+    onDragOver: (e: React.DragEvent) => {
+      if (!dragPinId || !allowed) return;
+      e.preventDefault();
+      setDropTarget(layerId);
+    },
+    onDragLeave: () => setDropTarget((current) => (current === layerId ? null : current)),
+    onDrop: (e: React.DragEvent) => {
+      if (!dragPinId || !allowed) return;
+      e.preventDefault();
+      const pinId = dragPinId;
+      setDragPinId(null);
+      setDropTarget(null);
+      void movePin(pinId, layerId);
+    },
+  });
+
+  const pinDragProps = (pinId: string) => ({
+    draggable: true,
+    onDragStart: (e: React.DragEvent) => {
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', pinId);
+      setDragPinId(pinId);
+    },
+    onDragEnd: () => {
+      setDragPinId(null);
+      setDropTarget(null);
+    },
+  });
+
   const deletePin = (pinId: string) => {
     const target = pins.find((p) => p.id === pinId);
     const label = target?.label || 'this pin';
@@ -1368,9 +1427,10 @@ export default function AIIntelPanel({
       );
       const { latitude: lat, longitude: lng } = pos.coords;
       const resp = await fetch(
-        `${API_BASE}/api/ai/news-near?lat=${lat}&lng=${lng}&radius=${nearMeRadius}`,
+        `${API_BASE}/api/ai/news-near?lat=${lat}&lng=${lng}&radius=${unitToMiles(nearMeRadius, distanceUnit)}`,
       );
       if (!resp.ok) throw new Error(`${resp.status}`);
+      setNearMeExpanded(null);
       setNearMeResults(await resp.json());
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Near Me failed');
@@ -1433,12 +1493,12 @@ export default function AIIntelPanel({
 
   // ── Render ───────────────────────────────────────────────────────
   return (
-    <div className={embedded ? "flex flex-col select-none pointer-events-auto" : "sb-panel overflow-hidden flex flex-col shrink-0 select-none pointer-events-auto"}>
+    <div className={embedded ? "flex flex-col pointer-events-auto" : "sb-panel overflow-hidden flex flex-col shrink-0 pointer-events-auto"}>
       {/* Header */}
       {!embedded && (
       <div
         onClick={() => setIsMinimized(!isMinimized)}
-        className="flex items-center justify-between px-3 py-2.5 cursor-pointer hover:bg-[rgba(var(--sb-accent-rgb),0.08)] transition-colors border-b border-[var(--border-primary)] bg-[rgba(var(--sb-accent-rgb),0.035)]"
+        className="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none hover:bg-[rgba(var(--sb-accent-rgb),0.08)] transition-colors border-b border-[var(--border-primary)] bg-[rgba(var(--sb-accent-rgb),0.035)]"
       >
         <div className="flex items-center gap-2">
           <Brain size={16} className="text-violet-400" />
@@ -1570,7 +1630,16 @@ export default function AIIntelPanel({
                     const isExpanded = expandedLayers.has(layer.id);
                     const layerPins = pins.filter((p) => p.layer_id === layer.id);
                     return (
-                      <div key={layer.id} className="border border-[var(--border-primary)]">
+                      <div
+                        key={layer.id}
+                        data-layer-drop={layer.id}
+                        {...layerDropProps(layer.id, !layer.feed_url)}
+                        className={`border ${
+                          dropTarget === layer.id
+                            ? 'border-violet-400 bg-violet-500/10'
+                            : 'border-[var(--border-primary)]'
+                        }`}
+                      >
                         {/* Layer header */}
                         <div className="flex items-center gap-1.5 px-2 py-1.5 hover:bg-violet-500/5 transition-colors">
                           {/* Expand/collapse */}
@@ -1657,8 +1726,12 @@ export default function AIIntelPanel({
                             {layerPins.slice(0, 30).map((pin) => (
                               <div
                                 key={pin.id}
+                                {...pinDragProps(pin.id)}
                                 className="flex items-center justify-between px-3 py-1 hover:bg-violet-500/5 transition-colors group cursor-pointer"
-                                onClick={() => onFlyTo?.(pin.lat, pin.lng)}
+                                onClick={() => {
+                                  onFlyTo?.(pin.lat, pin.lng, PIN_FOCUS_ZOOM);
+                                  onSelectPin?.(pin.id);
+                                }}
                               >
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <div
@@ -1710,8 +1783,14 @@ export default function AIIntelPanel({
                 </div>
 
                 {/* Ungrouped pins (no layer_id) */}
-                {pins.filter(p => !p.layer_id).length > 0 && (
-                  <div className="border border-[var(--border-primary)] mt-1">
+                {(pins.filter(p => !p.layer_id).length > 0 || dragPinId) && (
+                  <div
+                    data-layer-drop=""
+                    {...layerDropProps('', true)}
+                    className={`border mt-1 ${
+                      dropTarget === '' ? 'border-violet-400 bg-violet-500/10' : 'border-[var(--border-primary)]'
+                    }`}
+                  >
                     <div className="px-2 py-1.5 text-[10px] font-mono text-[var(--text-muted)] tracking-widest">
                       UNGROUPED ({pins.filter(p => !p.layer_id).length})
                     </div>
@@ -1719,8 +1798,12 @@ export default function AIIntelPanel({
                       {pins.filter(p => !p.layer_id).slice(0, 20).map((pin) => (
                         <div
                           key={pin.id}
+                          {...pinDragProps(pin.id)}
                           className="flex items-center justify-between px-3 py-1 hover:bg-violet-500/5 transition-colors group cursor-pointer"
-                          onClick={() => onFlyTo?.(pin.lat, pin.lng)}
+                          onClick={() => {
+                                  onFlyTo?.(pin.lat, pin.lng, PIN_FOCUS_ZOOM);
+                                  onSelectPin?.(pin.id);
+                                }}
                         >
                           <div className="flex items-center gap-1.5 min-w-0">
                             <div
@@ -1753,18 +1836,18 @@ export default function AIIntelPanel({
                   <span className="text-[11px] font-mono text-emerald-400 tracking-widest">NEAR ME</span>
                 </div>
                 <div className="flex gap-1">
-                  {[50, 100, 500, 1000].map((r) => (
+                  {NEAR_ME_RADII[distanceUnit].map((r, index) => (
                     <button
                       key={r}
                       type="button"
-                      onClick={() => setNearMeRadius(r)}
+                      onClick={() => setNearMeRadiusIndex(index)}
                       className={`flex-1 px-1 py-1 text-[10px] font-mono border transition-colors ${
-                        nearMeRadius === r
+                        nearMeRadiusIndex === index
                           ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300'
                           : 'border-[var(--border-primary)] text-[var(--text-muted)] hover:text-emerald-400'
                       }`}
                     >
-                      {r}mi
+                      {r}{distanceUnit}
                     </button>
                   ))}
                 </div>
@@ -1775,23 +1858,97 @@ export default function AIIntelPanel({
                   className="w-full py-2 text-[11px] font-mono tracking-wider bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-600/40 transition-colors disabled:opacity-40 flex items-center justify-center gap-1.5"
                 >
                   <Navigation size={12} />
-                  SCAN NEARBY ({nearMeRadius}mi)
+                  SCAN NEARBY ({nearMeRadius}{distanceUnit})
                 </button>
                 {nearMeResults && (
-                  <div className="space-y-0.5 max-h-32 overflow-y-auto">
-                    {(nearMeResults.gdelt || []).slice(0, 3).map((g: any, i: number) => (
-                      <div key={i} className="text-[10px] font-mono text-amber-300 px-2 py-1 bg-amber-500/10 border border-amber-500/20">
-                        {g.name} ({g.count} events) -- {g.distance_miles}mi
+                  <div className="space-y-0.5 max-h-48 overflow-y-auto">
+                    <div className="text-[10px] font-mono text-[var(--text-muted)] px-1">
+                      Within {nearMeRadius}
+                      {distanceUnit} of your device location (
+                      {Number(nearMeResults.center?.lat).toFixed(2)},{' '}
+                      {Number(nearMeResults.center?.lng).toFixed(2)}):{' '}
+                      {nearMeResults.gdelt_count ?? (nearMeResults.gdelt || []).length} events,{' '}
+                      {nearMeResults.news_count ?? (nearMeResults.news || []).length} news
+                    </div>
+                    {(nearMeResults.gdelt || []).slice(0, 3).map((g, i) => (
+                      <div key={`g${i}`}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onFlyTo?.(g.lat, g.lng, PIN_FOCUS_ZOOM);
+                            setNearMeExpanded(nearMeExpanded === i ? null : i);
+                          }}
+                          className="w-full text-left text-[10px] font-mono text-amber-300 px-2 py-1 bg-amber-500/10 border border-amber-500/20 hover:bg-amber-500/20"
+                        >
+                          {g.name} ({g.count} events) --{' '}
+                          {Math.round(milesToUnit(g.distance_miles, distanceUnit) * 10) / 10}
+                          {distanceUnit}
+                        </button>
+                        {nearMeExpanded === i && (
+                          <div className="px-2 py-1 space-y-0.5 text-[10px] font-mono text-amber-200/80 border-x border-b border-amber-500/20">
+                            {(g.headlines || []).map((h: string, hi: number) =>
+                              g.urls?.[hi] ? (
+                                <a
+                                  key={hi}
+                                  href={g.urls[hi]}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="block underline hover:text-amber-100"
+                                >
+                                  {h}
+                                </a>
+                              ) : (
+                                <div key={hi}>{h}</div>
+                              ),
+                            )}
+                            {!g.headlines?.length &&
+                              (g.urls || []).map((u: string, ui: number) => (
+                                <a
+                                  key={ui}
+                                  href={u}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="block underline truncate hover:text-amber-100"
+                                >
+                                  {u}
+                                </a>
+                              ))}
+                          </div>
+                        )}
                       </div>
                     ))}
-                    {(nearMeResults.news || []).slice(0, 3).map((n: any, i: number) => (
-                      <div key={i} className="text-[10px] font-mono text-sky-300 px-2 py-1 bg-sky-500/10 border border-sky-500/20">
-                        {n.title?.slice(0, 60)} -- {n.distance_miles}mi
+                    {(nearMeResults.news || []).slice(0, 3).map((n, i) => (
+                      <div
+                        key={`n${i}`}
+                        className="flex items-stretch text-[10px] font-mono text-sky-300 bg-sky-500/10 border border-sky-500/20"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onFlyTo?.(n.lat, n.lng, PIN_FOCUS_ZOOM)}
+                          className="flex-1 min-w-0 text-left px-2 py-1 hover:bg-sky-500/20"
+                        >
+                          {n.title?.slice(0, 60)} --{' '}
+                          {Math.round(milesToUnit(n.distance_miles, distanceUnit) * 10) / 10}
+                          {distanceUnit}
+                        </button>
+                        {n.link && (
+                          <a
+                            href={n.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={n.source || 'Open article'}
+                            aria-label={`Open article: ${n.title}`}
+                            className="px-2 grid place-items-center hover:bg-sky-500/20"
+                          >
+                            ↗
+                          </a>
+                        )}
                       </div>
                     ))}
                     {!nearMeResults.gdelt?.length && !nearMeResults.news?.length && (
                       <div className="text-[10px] font-mono text-emerald-400/50 px-2">
-                        All clear -- nothing notable within {nearMeRadius}mi
+                        All clear -- nothing notable within {nearMeRadius}
+                        {distanceUnit}
                       </div>
                     )}
                   </div>
@@ -1872,11 +2029,13 @@ export default function AIIntelPanel({
                         {/* Thumbnail */}
                         {scene.thumbnail_url && (
                           <a href={scene.fullres_url || scene.thumbnail_url} target="_blank" rel="noopener noreferrer">
-                            <img
+                            <Image
                               src={scene.thumbnail_url}
                               alt={scene.scene_id}
+                              width={400}
+                              height={96}
+                              unoptimized
                               className="w-full h-24 object-cover hover:opacity-80 transition-opacity"
-                              loading="lazy"
                             />
                           </a>
                         )}
