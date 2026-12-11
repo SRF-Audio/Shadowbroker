@@ -47,6 +47,7 @@
     {"title": "Let the Upstream PR workflow be started by hand and tolerate register gaps", "kind": "tooling", "pr": 139},
     {"title": "Open a popup for internet outage markers", "kind": "feature", "pr": 142, "fork_issues": [141]},
     {"title": "Open popups for thermal hotspot and malware C2 markers", "kind": "feature", "pr": 145, "fork_issues": [141]},
-    {"title": "Run only the CI jobs a change needs", "kind": "tooling", "pr": 147}
+    {"title": "Run only the CI jobs a change needs", "kind": "tooling", "pr": 147},
+    {"title": "Popup HUD avoidance returns to place, sees the left panel and fits wide popups", "kind": "fix", "pr": 156, "fork_issues": [155]}
   ]
 }
