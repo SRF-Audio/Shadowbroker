@@ -119,6 +119,20 @@ These are plans, not features. None of them exist yet. Each is tracked as an iss
 
 - Deep cleanup and architecture optimization: [#66](https://github.com/SRF-Audio/ShadowBroker-C2/issues/66)
 
+### Query, history and saved overlays
+
+Starts after the cleanup above settles the data store and module boundaries. The verification spike and the first two query steps ([#104](https://github.com/SRF-Audio/ShadowBroker-C2/issues/104), [#105](https://github.com/SRF-Audio/ShadowBroker-C2/issues/105), [#106](https://github.com/SRF-Audio/ShadowBroker-C2/issues/106)) can start earlier.
+
+- Epic: search, filter and aggregate any ingested property, view results as an overlay, table or chart, and keep saved overlays: [#103](https://github.com/SRF-Audio/ShadowBroker-C2/issues/103)
+- Verify free-source history limits first: [#104](https://github.com/SRF-Audio/ShadowBroker-C2/issues/104)
+- Field schema, query model and API: [#105](https://github.com/SRF-Audio/ShadowBroker-C2/issues/105), [#106](https://github.com/SRF-Audio/ShadowBroker-C2/issues/106), [#107](https://github.com/SRF-Audio/ShadowBroker-C2/issues/107)
+- Filter builder, typed query bar, results and live charts: [#108](https://github.com/SRF-Audio/ShadowBroker-C2/issues/108), [#109](https://github.com/SRF-Audio/ShadowBroker-C2/issues/109), [#110](https://github.com/SRF-Audio/ShadowBroker-C2/issues/110), [#111](https://github.com/SRF-Audio/ShadowBroker-C2/issues/111)
+- Saved overlays: [#112](https://github.com/SRF-Audio/ShadowBroker-C2/issues/112)
+- Optional history on PostgreSQL with PostGIS, watch rules and retention: [#113](https://github.com/SRF-Audio/ShadowBroker-C2/issues/113), [#114](https://github.com/SRF-Audio/ShadowBroker-C2/issues/114), [#118](https://github.com/SRF-Audio/ShadowBroker-C2/issues/118)
+- Flights, port and airport counts, time charts, route overlays: [#115](https://github.com/SRF-Audio/ShadowBroker-C2/issues/115), [#116](https://github.com/SRF-Audio/ShadowBroker-C2/issues/116), [#117](https://github.com/SRF-Audio/ShadowBroker-C2/issues/117), [#121](https://github.com/SRF-Audio/ShadowBroker-C2/issues/121)
+- Archive backfill and optional Global Fishing Watch: [#119](https://github.com/SRF-Audio/ShadowBroker-C2/issues/119), [#120](https://github.com/SRF-Audio/ShadowBroker-C2/issues/120)
+- Fix aircraft country showing the registration: [#122](https://github.com/SRF-Audio/ShadowBroker-C2/issues/122)
+
 Where it makes sense, bug fixes will be offered back to upstream first.
 
 ## For everything else, go upstream
