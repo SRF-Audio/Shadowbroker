@@ -230,6 +230,11 @@ def render(described):
     return "\n".join(sections) + "\n\n"
 
 
+BOOKKEEPING = re.compile(
+    rf"Merge pull request #\d+ from {FORK_OWNER}/(?:bot/register-upstream-pr-|docs/register-)"
+)
+
+
 def unaccounted(described, ignore):
     known = {c["merge"] for c in described}
     prs = set(ignore["prs"])
@@ -245,7 +250,9 @@ def unaccounted(described, ignore):
     for line in log:
         sha, subject = line.split("\t", 1)
         match = re.match(r"Merge pull request #(\d+) ", subject)
-        if sha in known or sha in skip or (match and int(match.group(1)) in prs):
+        if sha in known or sha in skip or BOOKKEEPING.match(subject):
+            continue
+        if match and int(match.group(1)) in prs:
             continue
         missing.append(f"{short(sha)} {subject}")
     return missing

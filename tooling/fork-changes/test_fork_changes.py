@@ -102,6 +102,25 @@ class Resolve(unittest.TestCase):
             fc.resolve_commit({"pr": 33})
 
 
+class Bookkeeping(unittest.TestCase):
+    def test_register_prs_are_never_reported_missing(self):
+        for subject in (
+            "Merge pull request #135 from SRF-Audio/bot/register-upstream-pr-126",
+            "Merge pull request #134 from SRF-Audio/docs/register-pr-126",
+        ):
+            self.assertTrue(fc.BOOKKEEPING.match(subject))
+
+    def test_other_merges_still_need_a_manifest_entry(self):
+        self.assertFalse(
+            fc.BOOKKEEPING.match("Merge pull request #136 from SRF-Audio/fix/other")
+        )
+        self.assertFalse(
+            fc.BOOKKEEPING.match(
+                "Merge pull request #5 from someone/docs/register-pr-1"
+            )
+        )
+
+
 class Summary(unittest.TestCase):
     def render(self, items):
         fc.git = lambda *a, **k: None
