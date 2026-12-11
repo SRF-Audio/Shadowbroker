@@ -217,6 +217,8 @@ import { SatellitePopup } from '@/components/MaplibreViewer/popups/SatellitePopu
 import { ShipPopup } from '@/components/MaplibreViewer/popups/ShipPopup';
 import { PskSpotPopup } from '@/components/MaplibreViewer/popups/PskSpotPopup';
 import { InternetOutagePopup } from '@/components/MaplibreViewer/popups/InternetOutagePopup';
+import { FirePopup } from '@/components/MaplibreViewer/popups/FirePopup';
+import { MalwarePopup } from '@/components/MaplibreViewer/popups/MalwarePopup';
 import { SigintPopup } from '@/components/MaplibreViewer/popups/SigintPopup';
 import { CorrelationPopup } from '@/components/MaplibreViewer/popups/CorrelationPopup';
 import { WastewaterPopup } from '@/components/MaplibreViewer/popups/WastewaterPopup';
@@ -5842,6 +5844,36 @@ const MaplibreViewer = ({
             if (!outage) return null;
             return <InternetOutagePopup outage={outage} onClose={() => onEntityClick?.(null)} />;
           })()}
+
+        {selectedEntity?.type === 'firms_fire' && selectedEntity.extra && (
+          <FirePopup
+            fire={{
+              lat: Number(selectedEntity.extra.lat),
+              lng: Number(selectedEntity.extra.lng),
+              frp: Number(selectedEntity.extra.frp) || 0,
+              brightness: Number(selectedEntity.extra.brightness) || 0,
+              confidence: String(selectedEntity.extra.confidence ?? ''),
+              daynight: String(selectedEntity.extra.daynight ?? ''),
+              acqDate: String(selectedEntity.extra.acq_date ?? ''),
+              acqTime: String(selectedEntity.extra.acq_time ?? ''),
+            }}
+            onClose={() => onEntityClick?.(null)}
+          />
+        )}
+
+        {selectedEntity?.type === 'malware' && selectedEntity.extra && (
+          <MalwarePopup
+            threat={{
+              lat: Number(selectedEntity.extra.lat),
+              lng: Number(selectedEntity.extra.lng),
+              ip: String(selectedEntity.extra.ip ?? ''),
+              name: String(selectedEntity.extra.name ?? ''),
+              threatType: String(selectedEntity.extra.threat_type ?? ''),
+              country: String(selectedEntity.extra.country ?? ''),
+            }}
+            onClose={() => onEntityClick?.(null)}
+          />
+        )}
 
         {selectedEntity?.type === 'psk_spot' && selectedEntity.extra && (
           <PskSpotPopup

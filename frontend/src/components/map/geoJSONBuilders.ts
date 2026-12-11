@@ -478,6 +478,8 @@ export function buildFirmsGeoJSON(fires?: FireHotspot[]): FC {
           daynight: f.daynight === 'D' ? 'Day' : 'Night',
           acq_date: f.acq_date || '',
           acq_time: f.acq_time || '',
+          lat: f.lat,
+          lng: f.lng,
         },
         geometry: { type: 'Point' as const, coordinates: [f.lng, f.lat] },
       };
@@ -1749,6 +1751,8 @@ export function buildMalwareGeoJSON(
             ip: t.ip,
             threat_type: t.threat_type || 'malware',
             country: t.country || '',
+            lat: t.lat,
+            lng: t.lng,
           },
           geometry: { type: 'Point' as const, coordinates: [t.lng, t.lat] },
         };
