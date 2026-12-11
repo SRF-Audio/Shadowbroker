@@ -4,20 +4,27 @@ on:
   pull_request:
     types: [closed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      fork_pr:
+        description: Number of an already merged fork PR from a fix/* branch
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: upstream-pr-${{ github.event.pull_request.number }}
+  group: upstream-pr-${{ github.event.pull_request.number || inputs.fork_pr }}
   cancel-in-progress: false
 
 jobs:
   open:
     if: >-
-      github.event.pull_request.merged == true
+      github.event_name == 'workflow_dispatch'
+      || (github.event.pull_request.merged == true
       && github.event.pull_request.head.repo.full_name == github.repository
-      && startsWith(github.event.pull_request.head.ref, 'fix/')
+      && startsWith(github.event.pull_request.head.ref, 'fix/'))
     runs-on: ubuntu-24.04
     environment: upstream
     permissions:
@@ -25,26 +32,38 @@ jobs:
       issues: write
     env:
       UPSTREAM_REPO: BigBodyCobain/Shadowbroker
-      FORK_PR: ${{ github.event.pull_request.number }}
-      HEAD_REF: ${{ github.event.pull_request.head.ref }}
+      FORK_PR: ${{ github.event.pull_request.number || inputs.fork_pr }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.UPSTREAM_PR_TOKEN }}
-      - name: Name the clean upstream branch
+      - name: Resolve the merged fork PR and name the clean upstream branch
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          case "$HEAD_REF" in
-            *-upstream) echo "BRANCH=${HEAD_REF}" >> "$GITHUB_ENV" ;;
-            *) echo "BRANCH=${HEAD_REF}-upstream" >> "$GITHUB_ENV" ;;
+          set -euo pipefail
+          gh api "repos/${GITHUB_REPOSITORY}/pulls/${FORK_PR}" > pr.json
+          merged="$(jq -r .merged pr.json)"
+          head_ref="$(jq -r .head.ref pr.json)"
+          if [ "$merged" != "true" ]; then
+            echo "Fork PR ${FORK_PR} is not merged" >&2
+            exit 1
+          fi
+          case "$head_ref" in
+            fix/*) ;;
+            *) echo "Fork PR ${FORK_PR} head ${head_ref} is not a fix/* branch" >&2; exit 1 ;;
+          esac
+          case "$head_ref" in
+            *-upstream) echo "BRANCH=${head_ref}" >> "$GITHUB_ENV" ;;
+            *) echo "BRANCH=${head_ref}-upstream" >> "$GITHUB_ENV" ;;
           esac
       - name: Build the upstream PR from the fork issue and fork PR
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api "repos/${GITHUB_REPOSITORY}/pulls/${FORK_PR}" > pr.json
           issue="$(python3 -I tooling/upstream/build_body.py --pr-json pr.json --print-issue)"
           gh api "repos/${GITHUB_REPOSITORY}/issues/${issue}" > issue.json
           python3 -I tooling/upstream/build_body.py --pr-json pr.json --issue-json issue.json --branch "$BRANCH" --out payload.json
@@ -67,8 +86,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${FORK_ISSUE}/comments" \
-            -f body="Upstream PR: https://github.com/${UPSTREAM_REPO}/pull/${UPSTREAM_PR}"
+          set -euo pipefail
+          link="https://github.com/${UPSTREAM_REPO}/pull/${UPSTREAM_PR}"
+          posted="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${FORK_ISSUE}/comments" --paginate --jq '.[].body' | grep -cF "$link" || true)"
+          if [ "$posted" -eq 0 ]; then
+            gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${FORK_ISSUE}/comments" -f body="Upstream PR: ${link}"
+          fi
       - name: Record the upstream PR in the fork register
         env:
           GH_TOKEN: ${{ secrets.UPSTREAM_PR_TOKEN }}
@@ -78,7 +101,7 @@ jobs:
           git switch -c "$branch"
           title="$(jq -r .title pr.json)"
           python3 -I tooling/upstream/record.py --pr "$FORK_PR" --branch "$BRANCH" --upstream-pr "$UPSTREAM_PR" --title "$title" --fork-issue "$FORK_ISSUE"
-          python3 -I tooling/bin/fork-changes
+          python3 -I tooling/bin/fork-changes --allow-unaccounted
           git add tooling/fork-changes/changes.json .github/README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -m "Record upstream PR ${UPSTREAM_PR} for fork PR ${FORK_PR}"

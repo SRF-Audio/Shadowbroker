@@ -22,8 +22,11 @@ Every change follows the same steps. Nothing is opened on upstream by hand and n
 6. All required checks pass, then the PR merges with a merge commit. Squash and rebase are disabled because the register relies on the branch head being an ancestor of `main`.
 7. Never delete a clean `fix/*-upstream` branch while its upstream PR is open. The upstream PR is opened from it.
 8. After merge, the Upstream PR workflow waits at the `upstream` environment for the owner to approve after verifying the change live. On approval it opens `SRF-Audio:<clean branch>` against `BigBodyCobain/Shadowbroker:main` with `maintainer_can_modify` false, comments the upstream PR link on the fork issue, and opens a bookkeeping PR that records `upstream_branch` and `upstream_pr` and regenerates the README register. Merge that PR.
-9. Upstream PR bodies disclose AI assistance. The workflow adds the disclosure line, so do not write one by hand in the fork PR.
-10. When upstream merges, fast-forward `upstream-main`, rerun `tooling/bin/fork-changes`, and merge `upstream-main` into `main`.
+9. If the Upstream PR run failed or never started, start it again with Actions, Upstream PR, Run workflow, `fork_pr` set to the merged fork PR number. It is safe to repeat: an existing upstream PR for the branch is reused and the link comment is not duplicated. Do not use Re-run, which replays the old workflow file.
+10. Upstream PR bodies disclose AI assistance. The workflow adds the disclosure line, so do not write one by hand in the fork PR.
+11. When upstream merges, fast-forward `upstream-main`, rerun `tooling/bin/fork-changes`, and merge `upstream-main` into `main`.
+
+Opening a PR on a commit that already ran CI (for example reopening a PR under a new branch name) can leave the required checks at Expected, because `ci.yml` serializes on the commit SHA and the new run gets cancelled. Re-run the cancelled CI run from the Actions tab; do not push empty commits.
 
 The workflow authenticates with a classic personal access token with only the `public_repo` scope, stored as the `UPSTREAM_PR_TOKEN` secret of the `upstream` environment. `GITHUB_TOKEN` cannot write outside the fork, a fine-grained token cannot write to repositories the owner does not own, and a GitHub App cannot be installed on upstream. Never use that token for anything else and never expose it to a workflow outside the `upstream` environment.
 
