@@ -59,11 +59,15 @@ Let tabs shrink. See #22 and Fixes #22.
 
 
 class Branches(unittest.TestCase):
-    def test_only_fix_upstream_branches_are_upstream_bound(self):
+    def test_every_fix_branch_is_upstream_bound(self):
         self.assertTrue(clean.is_upstream_branch("fix/tools-header-upstream"))
-        self.assertFalse(clean.is_upstream_branch("fix/tools-header"))
+        self.assertTrue(clean.is_upstream_branch("fix/tools-header"))
         self.assertFalse(clean.is_upstream_branch("feature/x-upstream"))
         self.assertFalse(clean.is_upstream_branch("docs/register-pr-81"))
+
+    def test_clean_branch_name_is_derived_from_the_pr_head(self):
+        self.assertEqual(clean.clean_branch_for("fix/a"), "fix/a-upstream")
+        self.assertEqual(clean.clean_branch_for("fix/a-upstream"), "fix/a-upstream")
 
     def test_fork_paths_match_files_and_directories(self):
         patterns = ["tooling/", "AGENTS.md"]
@@ -106,7 +110,7 @@ class Cleanliness(GitFixture):
         self.run_git("checkout", "-q", "-b", "fix/a-upstream", "upstream-main")
         self.commit("frontend/a.ts", "a")
         found = clean.problems(
-            "fix/a-upstream", "HEAD", "upstream-main", "main", clean.load_fork_paths()
+            "fix/a-upstream", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
         )
         self.assertEqual(found, [])
 
@@ -116,7 +120,7 @@ class Cleanliness(GitFixture):
         self.run_git("checkout", "-q", "-b", "fix/b-upstream")
         self.commit("frontend/b.ts", "b")
         found = clean.problems(
-            "fix/b-upstream", "HEAD", "upstream-main", "main", clean.load_fork_paths()
+            "fix/b-upstream", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
         )
         self.assertEqual(len(found), 1)
         self.assertIn("fork-only commits", found[0])
@@ -125,7 +129,7 @@ class Cleanliness(GitFixture):
         self.run_git("checkout", "-q", "-b", "fix/c-upstream", "upstream-main")
         self.commit("AGENTS.md", "rules")
         found = clean.problems(
-            "fix/c-upstream", "HEAD", "upstream-main", "main", clean.load_fork_paths()
+            "fix/c-upstream", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
         )
         self.assertEqual(len(found), 1)
         self.assertIn("AGENTS.md", found[0])
@@ -134,9 +138,37 @@ class Cleanliness(GitFixture):
         self.run_git("checkout", "-q", "main")
         self.commit("fork.txt", "fork only")
         found = clean.problems(
-            "fix/d", "HEAD", "upstream-main", "main", clean.load_fork_paths()
+            "docs/d", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
         )
         self.assertEqual(found, [])
+
+    def test_integration_branch_containing_the_clean_branch_passes(self):
+        self.run_git("checkout", "-q", "-b", "fix/e-upstream", "upstream-main")
+        self.commit("frontend/e.ts", "e")
+        self.run_git("checkout", "-q", "-b", "fix/e", "main")
+        self.run_git("merge", "-q", "--no-ff", "-m", "merge clean", "fix/e-upstream")
+        found = clean.problems(
+            "fix/e", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
+        )
+        self.assertEqual(found, [])
+
+    def test_integration_branch_missing_the_clean_head_fails(self):
+        self.run_git("checkout", "-q", "-b", "fix/f-upstream", "upstream-main")
+        self.commit("frontend/f.ts", "f")
+        self.run_git("checkout", "-q", "-b", "fix/f", "main")
+        found = clean.problems(
+            "fix/f", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
+        )
+        self.assertEqual(len(found), 1)
+        self.assertIn("does not contain the head", found[0])
+
+    def test_fix_branch_without_a_clean_sibling_fails(self):
+        self.run_git("checkout", "-q", "-b", "fix/g", "main")
+        found = clean.problems(
+            "fix/g", "HEAD", "upstream-main", "main", clean.load_fork_paths(), ""
+        )
+        self.assertEqual(len(found), 1)
+        self.assertIn("does not exist", found[0])
 
 
 class Body(unittest.TestCase):

@@ -18,7 +18,6 @@ jobs:
       github.event.pull_request.merged == true
       && github.event.pull_request.head.repo.full_name == github.repository
       && startsWith(github.event.pull_request.head.ref, 'fix/')
-      && endsWith(github.event.pull_request.head.ref, '-upstream')
     runs-on: ubuntu-24.04
     environment: upstream
     permissions:
@@ -27,13 +26,19 @@ jobs:
     env:
       UPSTREAM_REPO: BigBodyCobain/Shadowbroker
       FORK_PR: ${{ github.event.pull_request.number }}
-      BRANCH: ${{ github.event.pull_request.head.ref }}
+      HEAD_REF: ${{ github.event.pull_request.head.ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: main
           fetch-depth: 0
           token: ${{ secrets.UPSTREAM_PR_TOKEN }}
+      - name: Name the clean upstream branch
+        run: |
+          case "$HEAD_REF" in
+            *-upstream) echo "BRANCH=${HEAD_REF}" >> "$GITHUB_ENV" ;;
+            *) echo "BRANCH=${HEAD_REF}-upstream" >> "$GITHUB_ENV" ;;
+          esac
       - name: Build the upstream PR from the fork issue and fork PR
         env:
           GH_TOKEN: ${{ github.token }}
