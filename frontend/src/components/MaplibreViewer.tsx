@@ -171,7 +171,7 @@ import { makeUfoSvg, makeUfoClusterSvg, makeWaterDropSvg, makeWaterDropClusterSv
 import { EMPTY_FC } from '@/components/map/mapConstants';
 import { useImperativeSource } from '@/components/map/hooks/useImperativeSource';
 import { selectionOpacity } from '@/components/map/selectionDim';
-import { hitRadiusFor, maxHitRadius, pickNearestFeature } from '@/components/map/trackPicker';
+import { hitRadiusFor, isBlankMapClick, maxHitRadius, pickNearestFeature } from '@/components/map/trackPicker';
 import { useDynamicMapLayersWorker } from '@/components/map/hooks/useDynamicMapLayersWorker';
 import { useStaticMapLayersWorker } from '@/components/map/hooks/useStaticMapLayersWorker';
 import { applyDynamicLayerInterp } from '@/components/map/applyDynamicLayerInterp';
@@ -2159,9 +2159,7 @@ const MaplibreViewer = ({
               return;
             }
           }
-          if (selectedEntity) {
-            onEntityClick?.(null);
-          } else if (hitFeatures && hitFeatures.length > 0) {
+          if (!isBlankMapClick(hitFeatures) && hitFeatures) {
             // SAR AOI fill spans large polygons (often hundreds of km wide)
             // and renders above entity layers. If an entity (flight, ship,
             // SDR receiver, etc.) is also under the cursor, prefer it — the

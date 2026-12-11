@@ -3,6 +3,7 @@ import {
   DEFAULT_HIT_RADIUS_PX,
   HIT_RADIUS_PX,
   hitRadiusFor,
+  isBlankMapClick,
   maxHitRadius,
   pickNearestFeature,
   type PickableFeature,
@@ -93,5 +94,14 @@ describe('pickNearestFeature', () => {
       geometry: { type: 'Polygon', coordinates: [[[0, 0], [1, 0], [1, 1], [0, 0]]] },
     };
     expect(pickNearestFeature([polygon], { x: 0, y: 0 }, project)).toBeNull();
+  });
+});
+
+describe('isBlankMapClick', () => {
+  it('is blank only when nothing was hit, so a new track switches selection in one click', () => {
+    expect(isBlankMapClick(undefined)).toBe(true);
+    expect(isBlankMapClick(null)).toBe(true);
+    expect(isBlankMapClick([])).toBe(true);
+    expect(isBlankMapClick([{}])).toBe(false);
   });
 });
