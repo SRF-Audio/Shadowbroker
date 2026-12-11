@@ -418,6 +418,7 @@ export interface InternetOutage {
   severity: number;
   lat: number;
   lng: number;
+  probe_count?: number;
 }
 
 // ─── DATA CENTERS ───────────────────────────────────────────────────────────
