@@ -2,6 +2,11 @@
 import type * as GeoJSON from 'geojson';
 
 import { API_BASE } from '@/lib/api';
+import SelectedTrackReadout, {
+  SELECTION_OVERLAY_COLOR,
+  type VectorTip,
+} from '@/components/map/SelectedTrackReadout';
+import { buildTrackReadout } from '@/lib/trackReadout';
 import { articleSourceUrl } from '@/lib/newsArticles';
 import { clampZoom, ZOOM_MAX, ZOOM_FALLBACK } from '@/lib/mapZoom';
 import React, { useMemo, useState, useEffect, useCallback, useRef } from 'react';
@@ -1805,6 +1810,31 @@ const MaplibreViewer = ({
     if (!currentLoc) return null;
     return buildProximityRingsGeoJSON(currentLoc[1], currentLoc[0], [10, 50, 100]);
   }, [selectedEntity, data, getSelectedEntityLiveCoords, interpTick]);
+
+  const trackReadout = useMemo(() => {
+    void interpTick;
+    if (!selectedEntity) return null;
+    const entity = findSelectedEntity(selectedEntity, data);
+    return buildTrackReadout(
+      entity,
+      getSelectedEntityLiveCoords(entity),
+      FLIGHT_SELECTION_TYPES.has(selectedEntity.type),
+    );
+  }, [selectedEntity, data, getSelectedEntityLiveCoords, interpTick]);
+
+  const vectorTip = useMemo((): VectorTip | null => {
+    const endpoint = predictiveGeoJSON?.features.find(
+      (f) => f.properties?.type === 'predictive-endpoint',
+    );
+    if (!endpoint || endpoint.geometry.type !== 'Point') return null;
+    const [lng, lat] = endpoint.geometry.coordinates;
+    return {
+      lng,
+      lat,
+      distanceNm: Number(endpoint.properties?.distance_nm),
+      minutes: Number(endpoint.properties?.minutes),
+    };
+  }, [predictiveGeoJSON]);
 
   const news = data?.news;
   const spreadAlerts = useMemo(() => {
@@ -4621,10 +4651,10 @@ const MaplibreViewer = ({
             type="line"
             filter={['==', ['get', 'type'], 'predictive-line']}
             paint={{
-              'line-color': '#22d3ee',
-              'line-width': 1.5,
-              'line-opacity': 0.4,
-              'line-dasharray': [4, 4],
+              'line-color': SELECTION_OVERLAY_COLOR,
+              'line-width': 2.5,
+              'line-opacity': 0.9,
+              'line-dasharray': [3, 2],
             }}
           />
           <Layer
@@ -4632,11 +4662,11 @@ const MaplibreViewer = ({
             type="circle"
             filter={['==', ['get', 'type'], 'predictive-endpoint']}
             paint={{
-              'circle-radius': 4,
+              'circle-radius': 5,
               'circle-color': 'transparent',
-              'circle-stroke-width': 1.5,
-              'circle-stroke-color': '#22d3ee',
-              'circle-stroke-opacity': 0.4,
+              'circle-stroke-width': 2,
+              'circle-stroke-color': SELECTION_OVERLAY_COLOR,
+              'circle-stroke-opacity': 0.9,
               'circle-opacity': 0,
             }}
           />
@@ -4648,8 +4678,9 @@ const MaplibreViewer = ({
             id="proximity-rings-layer"
             type="line"
             paint={{
-              'line-color': 'rgba(34, 211, 238, 0.15)',
-              'line-width': 1,
+              'line-color': SELECTION_OVERLAY_COLOR,
+              'line-width': 1.5,
+              'line-opacity': 0.55,
               'line-dasharray': [6, 4],
             }}
           />
@@ -4664,12 +4695,15 @@ const MaplibreViewer = ({
               'text-offset': [0, -0.8],
             }}
             paint={{
-              'text-color': 'rgba(34, 211, 238, 0.35)',
+              'text-color': SELECTION_OVERLAY_COLOR,
+              'text-opacity': 0.85,
               'text-halo-color': '#000',
-              'text-halo-width': 1,
+              'text-halo-width': 1.5,
             }}
           />
         </Source>
+
+        <SelectedTrackReadout readout={trackReadout} tip={vectorTip} />
 
         {/* GDELT & LiveUA — ground-level incidents, rendered below flights */}
         <Source id="gdelt" type="geojson" data={EMPTY_FC}>

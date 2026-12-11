@@ -122,7 +122,11 @@ export function buildPredictiveGeoJSON(entity: PredictiveEntity | null): FC {
       },
       {
         type: 'Feature' as const,
-        properties: { type: 'predictive-endpoint' },
+        properties: {
+          type: 'predictive-endpoint',
+          minutes: steps[steps.length - 1] / 60,
+          distance_nm: (speed * steps[steps.length - 1]) / 3600,
+        },
         geometry: { type: 'Point' as const, coordinates: endCoord },
       },
     ],
