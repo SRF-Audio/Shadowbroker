@@ -216,6 +216,7 @@ import { CctvFullscreenModal } from '@/components/MaplibreViewer/CctvFullscreenM
 import { SatellitePopup } from '@/components/MaplibreViewer/popups/SatellitePopup';
 import { ShipPopup } from '@/components/MaplibreViewer/popups/ShipPopup';
 import { PskSpotPopup } from '@/components/MaplibreViewer/popups/PskSpotPopup';
+import { InternetOutagePopup } from '@/components/MaplibreViewer/popups/InternetOutagePopup';
 import { SigintPopup } from '@/components/MaplibreViewer/popups/SigintPopup';
 import { CorrelationPopup } from '@/components/MaplibreViewer/popups/CorrelationPopup';
 import { WastewaterPopup } from '@/components/MaplibreViewer/popups/WastewaterPopup';
@@ -5831,6 +5832,15 @@ const MaplibreViewer = ({
                 </div>
               </Popup>
             );
+          })()}
+
+        {selectedEntity?.type === 'internet_outage' &&
+          (() => {
+            const outage = data?.internet_outages?.find(
+              (o) => (o.region_code || o.region_name) === String(selectedEntity.id),
+            );
+            if (!outage) return null;
+            return <InternetOutagePopup outage={outage} onClose={() => onEntityClick?.(null)} />;
           })()}
 
         {selectedEntity?.type === 'psk_spot' && selectedEntity.extra && (
